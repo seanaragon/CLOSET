@@ -17,7 +17,8 @@ import { openSettingsModal, renderLookbookView } from './ui/lookbook-view.js';
 import { renderOutfitView } from './ui/outfit-view.js';
 import { renderStylistView } from './ui/stylist-view.js';
 
-const APP_VERSION = '1.2.0';
+const APP_VERSION = '1.3.0';
+const TAB_ORDER = ['closet', 'outfit', 'stylist', 'lookbook'];
 
 const state = {
   tab: 'closet',
@@ -27,6 +28,7 @@ const state = {
   closetZone: 'hanging',
   hangingFilter: 'all',
   hangingView: 'rack',
+  showSearch: false,
   closetSearch: '',
   favOnly: false,
   openDrawers: new Set(['pants']),
@@ -43,7 +45,14 @@ const state = {
   lookFilter: 'all'
 };
 
-const appMain = document.getElementById('appMain');
+const pagesPager = document.getElementById('pagesPager');
+const pageCloset = document.getElementById('page-closet');
+const pageOutfit = document.getElementById('page-outfit');
+const pageStylist = document.getElementById('page-stylist');
+const pageLookbook = document.getElementById('page-lookbook');
+const dockSlider = document.getElementById('dockSlider');
+const searchToggleBtn = document.getElementById('searchToggleBtn');
+
 const modalRoot = document.getElementById('modalRoot');
 const armoireOverlay = document.getElementById('armoireOverlay');
 const sparkleLayer = document.getElementById('sparkleLayer');
@@ -62,11 +71,11 @@ function toast(msg) {
   el.textContent = msg;
   toastWrap.appendChild(el);
   setTimeout(() => {
-    el.style.transition = 'opacity 0.25s ease, transform 0.25s ease';
+    el.style.transition = 'opacity 0.22s ease, transform 0.22s ease';
     el.style.opacity = '0';
     el.style.transform = 'translateY(8px)';
-    setTimeout(() => el.remove(), 260);
-  }, 2400);
+    setTimeout(() => el.remove(), 240);
+  }, 2200);
 }
 
 function burstSparkles(originX, originY) {
@@ -74,10 +83,10 @@ function burstSparkles(originX, originY) {
   const rect = sparkleLayer.getBoundingClientRect();
   const cx = originX ?? rect.width / 2;
   const cy = originY ?? rect.height / 2;
-  const count = 14;
+  const count = 12;
   for (let i = 0; i < count; i++) {
     const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.35;
-    const dist = 48 + Math.random() * 88;
+    const dist = 42 + Math.random() * 82;
     const node = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     node.setAttribute('viewBox', '0 0 24 24');
     node.setAttribute('class', 'sparkle-particle');
@@ -85,10 +94,10 @@ function burstSparkles(originX, originY) {
     node.style.top = `${cy}px`;
     node.style.setProperty('--tx', `${Math.cos(angle) * dist}px`);
     node.style.setProperty('--ty', `${Math.sin(angle) * dist}px`);
-    node.style.color = i % 2 === 0 ? '#C9A46B' : '#E48FAD';
+    node.style.color = i % 2 === 0 ? '#C4A276' : '#DC6D93';
     node.innerHTML = '<use href="#icon-sparkle"/>';
     sparkleLayer.appendChild(node);
-    setTimeout(() => node.remove(), 950);
+    setTimeout(() => node.remove(), 800);
   }
 }
 
@@ -115,7 +124,7 @@ function openModal({ title, render }) {
   modalRoot.querySelector('.modal-close').addEventListener('click', close);
   modalRoot.addEventListener('click', (e) => {
     if (e.target === modalRoot) close();
-  }, { once: false });
+  });
 
   render(bodyEl, close);
   return close;
@@ -123,24 +132,53 @@ function openModal({ title, render }) {
 
 function updateHeaderMeta() {
   const n = state.items.length;
-  itemCountLabel.textContent = n ? `${n} piece${n === 1 ? '' : 's'}` : 'My Wardrobe';
+  const pageLabels = {
+    closet: n ? `${n} piece${n === 1 ? '' : 's'}` : 'Wardrobe',
+    outfit: 'Outfits',
+    stylist: 'Stylist',
+    lookbook: `${state.outfits.length} saved look${state.outfits.length === 1 ? '' : 's'}`
+  };
+  itemCountLabel.textContent = pageLabels[state.tab] || 'Wardrobe';
+  searchToggleBtn.classList.toggle('active', state.tab === 'closet' && (state.showSearch || !!state.closetSearch || state.favOnly));
 }
 
-function setActiveTab(tab) {
+function updateDockIndicator(progress) {
+  if (dockSlider) {
+    const clamped = Math.max(0, Math.min(TAB_ORDER.length - 1, progress));
+    dockSlider.style.transform = `translateX(${clamped * 100}%)`;
+  }
+  const activeIdx = Math.round(Math.max(0, Math.min(TAB_ORDER.length - 1, progress)));
+  const activeTab = TAB_ORDER[activeIdx];
+  document.querySelectorAll('.dock-btn[data-tab]').forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.tab === activeTab);
+  });
+  if (state.tab !== activeTab) {
+    state.tab = activeTab;
+    updateHeaderMeta();
+  }
+}
+
+function setActiveTab(tab, smooth = true) {
+  const idx = TAB_ORDER.indexOf(tab);
+  if (idx < 0) return;
   state.tab = tab;
+  updateHeaderMeta();
   document.querySelectorAll('.dock-btn[data-tab]').forEach((btn) => {
     btn.classList.toggle('active', btn.dataset.tab === tab);
   });
-  renderCurrentTab();
-  appMain.scrollTop = 0;
+  if (dockSlider) {
+    dockSlider.style.transform = `translateX(${idx * 100}%)`;
+  }
+  const targetLeft = idx * pagesPager.clientWidth;
+  pagesPager.scrollTo({ left: targetLeft, behavior: smooth ? 'smooth' : 'instant' });
 }
 
-function renderCurrentTab() {
+function renderAllPages() {
   updateHeaderMeta();
-  if (state.tab === 'closet') renderClosetView(appMain, ctx);
-  else if (state.tab === 'outfit') renderOutfitView(appMain, ctx);
-  else if (state.tab === 'stylist') renderStylistView(appMain, ctx);
-  else if (state.tab === 'lookbook') renderLookbookView(appMain, ctx);
+  renderClosetView(pageCloset, ctx);
+  renderOutfitView(pageOutfit, ctx);
+  renderStylistView(pageStylist, ctx);
+  renderLookbookView(pageLookbook, ctx);
 }
 
 async function refreshData() {
@@ -152,7 +190,7 @@ async function refreshData() {
   state.items = items;
   state.outfits = outfits;
   state.ootd = ootd;
-  renderCurrentTab();
+  renderAllPages();
 }
 
 const ctx = {
@@ -162,48 +200,50 @@ const ctx = {
   burstSparkles,
   openModal,
   refreshData,
+  updateHeaderMeta,
   openAddModal: (item = null) => openAddModal(ctx, item),
   openSettings: () => openSettingsModal(ctx),
   async saveClosetItem(item) {
     await saveItem(item);
     await refreshData();
-    toast(item.id ? 'Updated in your closet 💕' : 'Hung in your closet! ✨');
+    toast(item.id ? 'Updated in closet' : 'Added to closet');
   },
   async removeClosetItem(id) {
     await deleteItem(id);
     await refreshData();
-    toast('Removed from closet.');
+    toast('Removed from closet');
   },
   async loadSamples() {
     await loadSampleItems();
     await refreshData();
     burstSparkles();
-    toast('Sample Strawberry Rococo pieces added! 🎀');
+    toast('Sample wardrobe loaded');
   },
   async clearSamples() {
     const n = await clearSampleItems();
     await refreshData();
-    toast(`Cleared ${n} sample piece${n === 1 ? '' : 's'}.`);
+    toast(`Cleared ${n} sample piece${n === 1 ? '' : 's'}`);
   },
   async saveLook(look) {
     await saveOutfit(look);
     state.lookFilter = 'all';
     await refreshData();
-    toast('Saved to your Lookbook 💕');
+    toast('Saved to Looks');
   },
   async removeLook(id) {
     await deleteOutfit(id);
     await refreshData();
-    toast('Removed look.');
+    toast('Removed look');
   },
   async logLookToday(look) {
     await logOOTD({ outfitId: look.id, outfitName: look.name, itemIds: look.itemIds || [] });
     await refreshData();
-    toast(`Logged "${look.name}" as today's OOTD 🎀`);
+    toast(`Logged "${look.name}" for today`);
   },
   styleThisPiece(itemId) {
     state.stylistAnchorId = itemId;
     state.geminiRecs = null;
+    renderStylistView(pageStylist, ctx);
     setActiveTab('stylist');
   },
   loadItemsIntoBuilder(itemIds, canvasLayout = null) {
@@ -227,28 +267,74 @@ const ctx = {
       state.canvasPieces = [];
       state.builderMode = 'rack';
     }
+    renderOutfitView(pageOutfit, ctx);
     setActiveTab('outfit');
   }
 };
 
 // ==========================================================================
-// Armoire Entrance Controls
+// Live Horizontal Swipe Pager Sync
+// ==========================================================================
+let pagerRaf = null;
+pagesPager.addEventListener('scroll', () => {
+  if (pagerRaf) return;
+  pagerRaf = requestAnimationFrame(() => {
+    pagerRaf = null;
+    const width = pagesPager.clientWidth || 1;
+    updateDockIndicator(pagesPager.scrollLeft / width);
+  });
+}, { passive: true });
+
+window.addEventListener('resize', () => {
+  const idx = Math.max(0, TAB_ORDER.indexOf(state.tab));
+  pagesPager.scrollTo({ left: idx * pagesPager.clientWidth, behavior: 'instant' });
+});
+
+// Header Search toggle jumps to Closet and reveals search bar cleanly
+searchToggleBtn.addEventListener('click', () => {
+  if (state.tab !== 'closet') {
+    state.showSearch = true;
+    setActiveTab('closet');
+  } else {
+    state.showSearch = !state.showSearch;
+    if (!state.showSearch && !state.closetSearch && !state.favOnly) {
+      renderClosetView(pageCloset, ctx);
+    } else {
+      renderClosetView(pageCloset, ctx);
+    }
+  }
+  updateHeaderMeta();
+  if (state.showSearch) {
+    setTimeout(() => pageCloset.querySelector('#closetSearchInput')?.focus(), 120);
+  }
+});
+
+// ==========================================================================
+// Entrance Doors (Tap OR Swipe Up)
 // ==========================================================================
 function openArmoireDoors() {
   if (armoireOverlay.classList.contains('is-opening') || armoireOverlay.classList.contains('is-hidden')) return;
   burstSparkles();
   armoireOverlay.classList.add('is-opening');
-  setTimeout(() => {
-    armoireOverlay.classList.add('is-hidden');
-  }, 1100);
+  setTimeout(() => armoireOverlay.classList.add('is-hidden'), 950);
 }
 
 function closeArmoireDoors() {
   armoireOverlay.classList.remove('is-hidden');
-  // Trigger reflow so transition replays smoothly
   void armoireOverlay.offsetWidth;
   armoireOverlay.classList.remove('is-opening');
 }
+
+let doorTouchStartY = null;
+armoireOverlay.addEventListener('touchstart', (e) => {
+  doorTouchStartY = e.touches?.[0]?.clientY ?? null;
+}, { passive: true });
+armoireOverlay.addEventListener('touchend', (e) => {
+  if (doorTouchStartY === null) return;
+  const endY = e.changedTouches?.[0]?.clientY ?? doorTouchStartY;
+  if (doorTouchStartY - endY > 48) openArmoireDoors();
+  doorTouchStartY = null;
+}, { passive: true });
 
 document.getElementById('openArmoireBtn').addEventListener('click', openArmoireDoors);
 document.getElementById('closeDoorsBtn').addEventListener('click', closeArmoireDoors);
@@ -256,11 +342,11 @@ document.getElementById('openAddBtn').addEventListener('click', () => openAddMod
 document.getElementById('settingsBtn').addEventListener('click', () => openSettingsModal(ctx));
 
 document.querySelectorAll('.dock-btn[data-tab]').forEach((btn) => {
-  btn.addEventListener('click', () => setActiveTab(btn.dataset.tab));
+  btn.addEventListener('click', () => setActiveTab(btn.dataset.tab, true));
 });
 
 // ==========================================================================
-// GitHub Auto-Update Pop-Up (version.json + Service Worker)
+// GitHub Auto-Update Pop-Up
 // ==========================================================================
 function compareVersions(a, b) {
   const pa = String(a || '0').split('.').map((n) => parseInt(n, 10) || 0);
@@ -280,18 +366,16 @@ const updateApi = {
 
   showPopup(info = {}) {
     updateVersionPill.textContent = `v${info.version || APP_VERSION}`;
-    updateTitle.textContent = info.title ? `${info.title} Update` : 'A New Wardrobe Update Is Ready!';
-    updateSubtitle.textContent = 'Fresh touches have arrived from GitHub. Your clothes & saved looks stay completely safe.';
+    updateTitle.textContent = info.title ? `${info.title} Update` : 'Update Available';
+    updateSubtitle.textContent = 'Fresh improvements are ready. Your wardrobe stays completely safe.';
     const notes = Array.isArray(info.notes) && info.notes.length
       ? info.notes
-      : ['Performance polish and gentle animation refinements.'];
+      : ['Performance and visual polish.'];
     updateNotes.innerHTML = notes.map((n) => `<li>${n}</li>`).join('');
     updateOverlay.hidden = false;
   },
 
-  hidePopup() {
-    updateOverlay.hidden = true;
-  },
+  hidePopup() { updateOverlay.hidden = true; },
 
   async check(manual = false) {
     let found = false;
@@ -317,7 +401,7 @@ const updateApi = {
     }
 
     if (found) {
-      this.showPopup(this.remoteInfo || { version: 'New', notes: ['A newer version of Jagiya\'s Closet is ready to install.'] });
+      this.showPopup(this.remoteInfo || { version: 'New', notes: ['A newer version of Jagiya\'s Closet is ready.'] });
       return true;
     }
     return manual ? false : false;
@@ -341,13 +425,9 @@ const updateApi = {
 
   preview() {
     this.showPopup({
-      version: '1.1.0',
-      title: 'Swan Ballet',
-      notes: [
-        'New Velvet Jewelry & Pearl Tray divider',
-        'Extra-silky bow opening animation',
-        'Refined color matching for pastel looks'
-      ]
+      version: '1.4.0',
+      title: 'Preview',
+      notes: ['Example update card preview']
     });
   }
 };
@@ -383,14 +463,11 @@ if ('serviceWorker' in navigator) {
       });
     }).catch(() => {});
 
-    // Quietly check version.json shortly after open
     setTimeout(() => updateApi.check(false), 1800);
   });
 
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible') {
-      updateApi.check(false);
-    }
+    if (document.visibilityState === 'visible') updateApi.check(false);
   });
 }
 

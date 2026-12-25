@@ -132,8 +132,8 @@ export function renderOutfitView(container, ctx) {
     const activeItems = getActiveItems();
     container.innerHTML = `
       <div class="seg-tabs">
-        <button class="seg-tab active" data-bmode="rack" type="button">Mix &amp; Match Rack</button>
-        <button class="seg-tab" data-bmode="canvas" type="button">Moodboard Canvas</button>
+        <button class="seg-tab active" data-bmode="rack" type="button">Mix</button>
+        <button class="seg-tab" data-bmode="canvas" type="button">Canvas</button>
       </div>
 
       <div class="outfit-stage">
@@ -152,9 +152,8 @@ export function renderOutfitView(container, ctx) {
           <svg viewBox="0 0 24 24"><use href="#icon-shuffle"/></svg>
           Shuffle
         </button>
-        <button class="btn-secondary btn-sm" id="smartFillBtn" type="button">
+        <button class="btn-secondary btn-sm" id="smartFillBtn" type="button" title="Smart Match" aria-label="Smart Match">
           <svg viewBox="0 0 24 24"><use href="#icon-sparkle"/></svg>
-          Smart Match
         </button>
         <button class="btn-primary btn-sm" id="saveRackBtn" type="button">Save Look</button>
       </div>
@@ -208,18 +207,40 @@ export function renderOutfitView(container, ctx) {
       });
     });
 
-    // Step arrows
+    // Step arrows + touch swipe left/right on each rack row
+    const stepSlot = (slotKey, delta) => {
+      const slot = RACK_SLOTS.find((s) => s.key === slotKey);
+      if (!slot) return;
+      const pool = items.filter((i) => slot.cats.includes(i.category));
+      const options = slot.optional ? [null, ...pool] : pool;
+      if (!options.length) return;
+      const currIdx = Math.max(0, options.findIndex((o) => (o?.id || null) === (state.rackSelection[slotKey] || null)));
+      const nextIdx = (currIdx + delta + options.length) % options.length;
+      state.rackSelection[slotKey] = options[nextIdx]?.id || null;
+      renderOutfitView(container, ctx);
+    };
+
     container.querySelectorAll('[data-step]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const slotKey = btn.dataset.slot;
-        const slot = RACK_SLOTS.find((s) => s.key === slotKey);
-        const pool = items.filter((i) => slot.cats.includes(i.category));
-        const options = slot.optional ? [null, ...pool] : pool;
-        const currIdx = Math.max(0, options.findIndex((o) => (o?.id || null) === (state.rackSelection[slotKey] || null)));
-        const nextIdx = (currIdx + Number(btn.dataset.step) + options.length) % options.length;
-        state.rackSelection[slotKey] = options[nextIdx]?.id || null;
-        renderOutfitView(container, ctx);
-      });
+      btn.addEventListener('click', () => stepSlot(btn.dataset.slot, Number(btn.dataset.step)));
+    });
+
+    container.querySelectorAll('.rack-row').forEach((row) => {
+      const arrow = row.querySelector('[data-slot]');
+      if (!arrow) return;
+      const slotKey = arrow.dataset.slot;
+      let startX = null;
+      row.addEventListener('touchstart', (e) => {
+        startX = e.touches?.[0]?.clientX ?? null;
+      }, { passive: true });
+      row.addEventListener('touchend', (e) => {
+        if (startX === null) return;
+        const dx = (e.changedTouches?.[0]?.clientX ?? startX) - startX;
+        if (Math.abs(dx) > 36) {
+          e.stopPropagation();
+          stepSlot(slotKey, dx < 0 ? 1 : -1);
+        }
+        startX = null;
+      }, { passive: true });
     });
 
     // Locks
@@ -276,8 +297,8 @@ export function renderOutfitView(container, ctx) {
 
     container.innerHTML = `
       <div class="seg-tabs">
-        <button class="seg-tab" data-bmode="rack" type="button">Mix &amp; Match Rack</button>
-        <button class="seg-tab active" data-bmode="canvas" type="button">Moodboard Canvas</button>
+        <button class="seg-tab" data-bmode="rack" type="button">Mix</button>
+        <button class="seg-tab active" data-bmode="canvas" type="button">Canvas</button>
       </div>
 
       <div class="moodboard-canvas" id="moodboardCanvas">

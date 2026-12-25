@@ -1,11 +1,11 @@
 {
-  "version": "1.2.0",
-  "title": "Calm & Minimal",
+  "version": "1.3.0",
+  "title": "Minimal Swipe",
   "date": "2026-12-25",
   "notes": [
-    "Cleaner alabaster & frosted glass palette with softer blush accents",
-    "Uncluttered Hanging Closet with a Rack / Grid toggle (no duplicate list)",
-    "Simpler 2-tap Add modal with auto-filled tags tucked neatly inside More Details",
-    "Streamlined Outfits studio board & lighter Stylist controls"
+    "Swipe left & right smoothly between Closet, Outfits, Stylist, and Looks",
+    "Sliding glass indicator inside the floating 4-tab pill follows your swipe",
+    "Ultra-minimal studio layout with collapsible Search in the top header",
+    "Swipeable outfit rack rows & tap-or-swipe frosted glass entrance"
   ]
 }

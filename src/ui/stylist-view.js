@@ -62,7 +62,7 @@ export function renderStylistView(container, ctx) {
       <div class="pill-row">
         ${VIBES.map((v) => `
           <button class="chip ${state.stylistVibe === v ? 'active' : ''}" data-svibe="${v}" type="button" style="text-transform:capitalize;">
-            ${v === 'any' ? 'All Moods' : v}
+            ${v === 'any' ? 'For You' : v}
           </button>
         `).join('')}
       </div>
