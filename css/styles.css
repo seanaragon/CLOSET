@@ -1379,13 +1379,18 @@ svg use { pointer-events: none; }
 .ootd-chip { flex: 0 0 auto; padding: 8px 12px; border-radius: 14px; background: var(--bg-soft); font-size: 12px; }
 .ootd-chip strong { display: block; color: var(--ink-3); font-size: 10px; text-transform: uppercase; letter-spacing: 0.05em; }
 
-.lookbook-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-.look-card { min-width: 0; padding: 12px; border-radius: 22px; background: var(--bg-soft); }
-.look-collage { display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px; min-height: 108px; padding: 8px; border-radius: 14px; background: var(--card-bg); margin-bottom: 8px; }
-.look-collage img { width: 100%; height: 46px; object-fit: contain; }
-.look-name { font-size: 13.5px; font-weight: 700; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.look-occasion { font-size: 11px; color: var(--ink-3); margin-bottom: 8px; }
-.look-actions { display: flex; flex-wrap: wrap; gap: 4px; }
+.lookbook-grid { display: flex; flex-direction: column; gap: 12px; }
+.look-card { min-width: 0; padding: 13px 14px 14px; border-radius: 24px; background: var(--bg-soft); }
+.look-card-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.look-del-btn { min-width: 26px; height: 26px; padding: 0 7px; border-radius: 999px; background: var(--surface-muted); color: var(--ink-3); font-size: 11px; font-weight: 600; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; transition: background 0.16s, color 0.16s; }
+.look-del-btn:active { transform: scale(0.92); }
+.look-head-info { flex: 1; min-width: 0; text-align: left; }
+.look-name { font-size: 15px; font-weight: 700; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--ink); }
+.look-occasion { font-size: 11.5px; color: var(--ink-3); margin-top: 1px; }
+.look-collage { width: 100%; display: flex; align-items: center; justify-content: space-evenly; gap: 8px; min-height: 82px; padding: 10px 12px; border-radius: 16px; background: var(--card-bg); margin-bottom: 11px; }
+.look-collage img { flex: 1 1 0; min-width: 0; max-width: 64px; height: 60px; object-fit: contain; }
+.look-actions { display: flex; align-items: center; flex-wrap: nowrap; gap: 7px; }
+.look-plan-pill.is-active { color: #3673B8; background: rgba(78, 143, 216, 0.16); }
 
 /* Settings */
 .settings-card { padding: 15px; border-radius: 20px; background: var(--bg-soft); margin-bottom: 12px; }

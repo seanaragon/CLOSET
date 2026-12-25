@@ -1,10 +1,10 @@
 {
-  "version": "1.14.0",
-  "title": "Pending Looks & Planner",
+  "version": "1.14.1",
+  "title": "Look Card Polish",
   "date": "2026-12-25",
   "notes": [
-    "Mark any saved look as Pending for a specific upcoming date",
-    "Pending looks show a blue dot on the Calendar (Worn looks keep the pink dot) and a Pending badge + date",
-    "Filter by Pending in Looks and mark planned outfits as Worn in 1 tap"
+    "Wide rectangular Lookbook cards for easier viewing",
+    "Moved delete (✕) button cleanly to the upper-left corner",
+    "Spacious single-row actions: Wore Today, Plan / Pending, Share, and Edit"
   ]
 }

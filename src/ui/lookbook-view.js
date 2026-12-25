@@ -182,24 +182,27 @@ export function renderLookbookView(container, ctx) {
             const lookItems = (look.itemIds || []).map((id) => itemsById.get(id)).filter(Boolean);
             return `
               <div class="look-card">
-                <button class="look-card-tap" data-view-look="${esc(look.id)}" type="button" aria-label="View ${esc(look.name)}">
-                  <div class="look-collage">
-                    ${lookItems.slice(0, 4).map((it) => `<img src="${esc(it.image)}" alt="${esc(it.name)}">`).join('')}
-                  </div>
-                  <h3 class="look-name">${esc(look.name)}</h3>
-                  <div class="look-occasion" style="text-transform:capitalize;">${esc(look.occasion || 'saved')} · ${lookItems.length} pieces</div>
-                  ${look.pendingDate ? `<div class="pending-badge"><span class="pending-dot"></span>Pending · ${esc(formatShortDate(look.pendingDate))}</div>` : ''}
+                <div class="look-card-head">
+                  <button class="look-del-btn" data-del-look="${esc(look.id)}" type="button" title="Delete look" aria-label="Delete ${esc(look.name)}">✕</button>
+                  <button class="look-head-info" data-view-look="${esc(look.id)}" type="button" aria-label="View ${esc(look.name)}">
+                    <h3 class="look-name">${esc(look.name)}</h3>
+                    <div class="look-occasion" style="text-transform:capitalize;">${esc(look.occasion || 'saved')} · ${lookItems.length} pieces</div>
+                  </button>
+                  ${look.pendingDate ? `<span class="pending-badge" style="margin:0;flex-shrink:0;"><span class="pending-dot"></span>${esc(formatShortDate(look.pendingDate))}</span>` : ''}
+                </div>
+                <button class="look-collage" data-view-look="${esc(look.id)}" type="button" aria-label="View ${esc(look.name)}">
+                  ${lookItems.slice(0, 5).map((it) => `<img src="${esc(it.image)}" alt="${esc(it.name)}">`).join('')}
                 </button>
                 <div class="look-actions">
-                  <button class="btn-primary btn-sm" data-wore="${esc(look.id)}" type="button" style="flex:1;padding:6px 8px;font-size:10.5px;">Wore Today</button>
-                  <button class="pending-plan-btn ${look.pendingDate ? 'is-active' : ''}" data-plan-look="${esc(look.id)}" type="button" title="${look.pendingDate ? 'Change Pending date' : 'Mark Pending for a date'}" aria-label="Plan look">
+                  <button class="btn-primary btn-sm" data-wore="${esc(look.id)}" type="button" style="flex:1;white-space:nowrap;padding:8px 12px;font-size:12px;">Wore Today</button>
+                  <button class="btn-secondary btn-sm look-plan-pill ${look.pendingDate ? 'is-active' : ''}" data-plan-look="${esc(look.id)}" type="button" style="white-space:nowrap;padding:8px 11px;font-size:12px;">
                     <svg viewBox="0 0 24 24"><use href="#icon-calendar"/></svg>
+                    ${look.pendingDate ? 'Pending' : 'Plan'}
                   </button>
                   <button class="share-icon-btn" data-share-look="${esc(look.id)}" type="button" title="Share Outfit Card" aria-label="Share Outfit Card">
                     <svg viewBox="0 0 24 24"><use href="#icon-share"/></svg>
                   </button>
-                  <button class="btn-secondary btn-sm" data-open-look="${esc(look.id)}" type="button" style="padding:6px 9px;font-size:11px;">Edit</button>
-                  <button class="btn-ghost btn-sm" data-del-look="${esc(look.id)}" type="button" style="padding:4px 6px;font-size:11px;color:var(--ink-3);" title="Delete look">✕</button>
+                  <button class="btn-secondary btn-sm" data-open-look="${esc(look.id)}" type="button" style="white-space:nowrap;padding:8px 12px;font-size:12px;">Edit</button>
                 </div>
               </div>
             `;
