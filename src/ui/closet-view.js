@@ -1,0 +1,381 @@
+// Interactive Closet View: Hanging Rod (with swaying velvet hangers), Pull-Out Ribbon Drawers, Shoe Shelves & Velvet Vanity Box
+
+const HANGING_CATS = ['tops', 'jackets', 'dresses'];
+const DRAWER_CATS = [
+  { key: 'pants', label: 'Pants Drawer', icon: '👖' },
+  { key: 'shorts', label: 'Shorts Drawer', icon: '🩳' },
+  { key: 'skirts', label: 'Skirts Drawer', icon: '🎀' }
+];
+
+function esc(str = '') {
+  return String(str).replace(/[&<>"']/g, (c) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[c]));
+}
+
+export function renderClosetView(container, ctx) {
+  const { state } = ctx;
+  const items = state.items || [];
+  const zone = state.closetZone || 'hanging';
+  const subFilter = state.hangingFilter || 'all';
+  const search = (state.closetSearch || '').trim().toLowerCase();
+  const favOnly = !!state.favOnly;
+
+  const filterFn = (i) => {
+    if (favOnly && !i.favorite) return false;
+    if (search) {
+      const hay = `${i.name} ${i.category} ${(i.colors || []).join(' ')} ${(i.vibes || []).join(' ')} ${i.notes || ''}`.toLowerCase();
+      if (!hay.includes(search)) return false;
+    }
+    return true;
+  };
+
+  const filtered = items.filter(filterFn);
+  const hangingItems = filtered.filter((i) => HANGING_CATS.includes(i.category) && (subFilter === 'all' || i.category === subFilter));
+  const shoeItems = filtered.filter((i) => i.category === 'shoes');
+  const accItems = filtered.filter((i) => i.category === 'accessories');
+
+  const countZone = (cats) => items.filter((i) => cats.includes(i.category)).length;
+
+  let bodyHtml = '';
+
+  if (items.length === 0) {
+    bodyHtml = `
+      <div class="scallop-card empty-closet">
+        <svg class="empty-bow" viewBox="0 0 80 48"><use href="#icon-bow"/></svg>
+        <h2 class="section-heading">Your Armoire Awaits</h2>
+        <p class="section-sub">Create clean flat-lays in Gemini and hang your favorite pieces inside, or peek at a sample Strawberry Rococo wardrobe.</p>
+        <div class="empty-actions">
+          <button class="btn-primary btn-full" id="emptyAddBtn" type="button">Add Your First Piece ✨</button>
+          <button class="btn-secondary btn-full" id="emptySampleBtn" type="button">Try Sample Wardrobe 🎀</button>
+        </div>
+      </div>
+    `;
+  } else if (zone === 'hanging') {
+    const railCards = hangingItems.length
+      ? hangingItems.map((item, idx) => `
+          <div class="hanger-slot" style="--idx:${idx}">
+            <svg class="hanger-svg" viewBox="0 0 120 44"><use href="#icon-hanger"/></svg>
+            <button class="garment-card" data-item-id="${esc(item.id)}" type="button">
+              ${item.favorite ? '<span class="garment-fav-dot" aria-label="Favorite">♥</span>' : ''}
+              <div class="garment-thumb"><img src="${esc(item.image)}" alt="${esc(item.name)}" loading="lazy"></div>
+              <div class="garment-name">${esc(item.name)}</div>
+              <div class="garment-meta">${esc(item.category)}</div>
+            </button>
+          </div>
+        `).join('')
+      : `<div style="width:100%;padding:28px 12px;text-align:center;color:var(--berry-muted);font-size:12.5px;">No hanging pieces match this filter yet.</div>`;
+
+    const miniCards = hangingItems.map((item) => `
+      <button class="closet-mini-card" data-item-id="${esc(item.id)}" type="button">
+        ${item.favorite ? '<span class="garment-fav-dot">♥</span>' : ''}
+        <div class="garment-thumb"><img src="${esc(item.image)}" alt="${esc(item.name)}" loading="lazy"></div>
+        <div class="garment-name">${esc(item.name)}</div>
+      </button>
+    `).join('');
+
+    bodyHtml = `
+      <div class="pill-row" style="margin-bottom:8px;">
+        ${['all', 'tops', 'jackets', 'dresses'].map((k) => `
+          <button class="chip ${subFilter === k ? 'active' : ''}" data-hang-filter="${k}" type="button">
+            ${k === 'all' ? 'All Hanging' : k.charAt(0).toUpperCase() + k.slice(1)}
+            <span class="chip-count">${k === 'all' ? countZone(HANGING_CATS) : countZone([k])}</span>
+          </button>
+        `).join('')}
+      </div>
+      <div class="wardrobe-bay">
+        <div class="hanging-rod-wrap">
+          <div class="hanging-rod"></div>
+          <div class="hanger-rail" id="hangerRail">${railCards}</div>
+        </div>
+        <div style="text-align:center;font-size:10.5px;color:var(--gold-dark);letter-spacing:0.06em;">
+          Swipe gently along the rod to sway your hangers ✦
+        </div>
+      </div>
+      ${hangingItems.length ? `
+        <div class="sub-grid-label">
+          <span>Quick Browse</span>
+          <span>${hangingItems.length} piece${hangingItems.length === 1 ? '' : 's'}</span>
+        </div>
+        <div class="closet-grid">${miniCards}</div>
+      ` : ''}
+    `;
+  } else if (zone === 'drawers') {
+    const openSet = state.openDrawers || new Set(['pants', 'skirts']);
+    bodyHtml = `
+      <div class="drawers-stack">
+        ${DRAWER_CATS.map((d) => {
+          const dItems = filtered.filter((i) => i.category === d.key);
+          const isOpen = openSet.has(d.key);
+          return `
+            <div class="drawer-unit ${isOpen ? 'is-open' : ''}" data-drawer="${d.key}">
+              <button class="drawer-face" data-toggle-drawer="${d.key}" type="button">
+                <span class="drawer-face-left">
+                  <span style="font-size:18px;">${d.icon}</span>
+                  <span class="drawer-label">${d.label}</span>
+                  <span class="drawer-badge">${dItems.length}</span>
+                </span>
+                <span class="drawer-pull-handle">${isOpen ? 'Close' : 'Pull'} ✦</span>
+              </button>
+              <div class="drawer-interior-wrap">
+                <div class="drawer-interior">
+                  <div class="drawer-velvet">
+                    ${dItems.length
+                      ? `<div class="closet-grid">
+                          ${dItems.map((item) => `
+                            <button class="closet-mini-card" data-item-id="${esc(item.id)}" type="button">
+                              ${item.favorite ? '<span class="garment-fav-dot">♥</span>' : ''}
+                              <div class="garment-thumb"><img src="${esc(item.image)}" alt="${esc(item.name)}" loading="lazy"></div>
+                              <div class="garment-name">${esc(item.name)}</div>
+                            </button>
+                          `).join('')}
+                        </div>`
+                      : `<div style="text-align:center;padding:14px 8px;color:var(--berry-muted);font-size:12px;">This ribbon drawer is empty — tap + to add ${d.key}.</div>`
+                    }
+                  </div>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    `;
+  } else if (zone === 'shoes') {
+    const rows = [];
+    for (let i = 0; i < shoeItems.length; i += 2) {
+      rows.push(shoeItems.slice(i, i + 2));
+    }
+    bodyHtml = `
+      <div class="wardrobe-bay">
+        ${rows.length
+          ? `<div class="shoe-rack">
+              ${rows.map((pair) => `
+                <div class="shoe-shelf-row">
+                  <div class="shoe-shelf-items">
+                    ${pair.map((item) => `
+                      <button class="shoe-card" data-item-id="${esc(item.id)}" type="button">
+                        ${item.favorite ? '<span class="garment-fav-dot">♥</span>' : ''}
+                        <div class="garment-thumb"><img src="${esc(item.image)}" alt="${esc(item.name)}" loading="lazy"></div>
+                        <div class="garment-name">${esc(item.name)}</div>
+                        <div class="garment-meta">${esc((item.colors || []).join(' · '))}</div>
+                      </button>
+                    `).join('')}
+                  </div>
+                  <div class="shelf-ledge"></div>
+                </div>
+              `).join('')}
+            </div>`
+          : `<div style="text-align:center;padding:28px 10px;color:var(--berry-muted);font-size:12.5px;">No shoes on your boutique shelves yet.</div>`
+        }
+      </div>
+    `;
+  } else if (zone === 'vanity') {
+    bodyHtml = `
+      <div class="vanity-box">
+        <div style="text-align:center;margin-bottom:10px;">
+          <div class="section-heading" style="font-size:20px;">Velvet Vanity Box</div>
+          <div class="section-sub" style="margin-bottom:0;">Bags, hair bows, pearls &amp; delicate charms</div>
+        </div>
+        ${accItems.length
+          ? `<div class="vanity-grid">
+              ${accItems.map((item) => `
+                <button class="vanity-slot" data-item-id="${esc(item.id)}" type="button">
+                  ${item.favorite ? '<span class="garment-fav-dot">♥</span>' : ''}
+                  <div class="garment-thumb"><img src="${esc(item.image)}" alt="${esc(item.name)}" loading="lazy"></div>
+                  <div class="garment-name">${esc(item.name)}</div>
+                  <div class="garment-meta">${esc((item.colors || []).join(' · '))}</div>
+                </button>
+              `).join('')}
+            </div>`
+          : `<div style="text-align:center;padding:24px 10px;color:var(--berry-muted);font-size:12.5px;">Add bags, jewelry, or satin bows to fill your velvet tray.</div>`
+        }
+      </div>
+    `;
+  }
+
+  container.innerHTML = `
+    <div class="zone-tabs" role="tablist">
+      <button class="zone-tab ${zone === 'hanging' ? 'active' : ''}" data-zone="hanging" type="button">
+        <span class="zone-emoji">👗</span>
+        <span>Hanging</span>
+      </button>
+      <button class="zone-tab ${zone === 'drawers' ? 'active' : ''}" data-zone="drawers" type="button">
+        <span class="zone-emoji">🎀</span>
+        <span>Drawers</span>
+      </button>
+      <button class="zone-tab ${zone === 'shoes' ? 'active' : ''}" data-zone="shoes" type="button">
+        <span class="zone-emoji">👠</span>
+        <span>Shoes</span>
+      </button>
+      <button class="zone-tab ${zone === 'vanity' ? 'active' : ''}" data-zone="vanity" type="button">
+        <span class="zone-emoji">👛</span>
+        <span>Vanity</span>
+      </button>
+    </div>
+
+    ${items.length ? `
+      <div class="closet-toolbar">
+        <div class="search-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/></svg>
+          <input id="closetSearchInput" type="search" placeholder="Search tops, blush, bow..." value="${esc(state.closetSearch || '')}">
+        </div>
+        <button class="fav-toggle ${favOnly ? 'active' : ''}" id="favOnlyBtn" type="button" title="Favorites only" aria-label="Favorites only">
+          ${favOnly ? '♥' : '♡'}
+        </button>
+      </div>
+    ` : ''}
+
+    ${bodyHtml}
+  `;
+
+  // Wire empty state buttons
+  container.querySelector('#emptyAddBtn')?.addEventListener('click', () => ctx.openAddModal());
+  container.querySelector('#emptySampleBtn')?.addEventListener('click', () => ctx.loadSamples());
+
+  // Zone tabs
+  container.querySelectorAll('[data-zone]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.closetZone = btn.dataset.zone;
+      renderClosetView(container, ctx);
+    });
+  });
+
+  // Hanging sub-filter
+  container.querySelectorAll('[data-hang-filter]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.hangingFilter = btn.dataset.hangFilter;
+      renderClosetView(container, ctx);
+    });
+  });
+
+  // Swaying hanger scroll physics
+  const rail = container.querySelector('#hangerRail');
+  if (rail) {
+    let lastScrollLeft = rail.scrollLeft;
+    let swayTimer = null;
+    rail.addEventListener('scroll', () => {
+      const delta = rail.scrollLeft - lastScrollLeft;
+      lastScrollLeft = rail.scrollLeft;
+      const dir = Math.max(-7, Math.min(7, delta * 0.25));
+      rail.style.setProperty('--sway-dir', `${dir.toFixed(1)}deg`);
+      rail.classList.add('is-swaying');
+      clearTimeout(swayTimer);
+      swayTimer = setTimeout(() => rail.classList.remove('is-swaying'), 780);
+    }, { passive: true });
+  }
+
+  // Pull-out drawer toggle
+  container.querySelectorAll('[data-toggle-drawer]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      if (!state.openDrawers) state.openDrawers = new Set(['pants', 'skirts']);
+      const key = btn.dataset.toggleDrawer;
+      const unit = container.querySelector(`.drawer-unit[data-drawer="${key}"]`);
+      if (state.openDrawers.has(key)) {
+        state.openDrawers.delete(key);
+        unit?.classList.remove('is-open');
+        btn.querySelector('.drawer-pull-handle').textContent = 'Pull ✦';
+      } else {
+        state.openDrawers.add(key);
+        unit?.classList.add('is-open');
+        btn.querySelector('.drawer-pull-handle').textContent = 'Close ✦';
+      }
+    });
+  });
+
+  // Search & favorite filter
+  const searchInput = container.querySelector('#closetSearchInput');
+  if (searchInput) {
+    searchInput.addEventListener('input', () => {
+      state.closetSearch = searchInput.value;
+      const pos = searchInput.selectionStart;
+      renderClosetView(container, ctx);
+      const next = container.querySelector('#closetSearchInput');
+      if (next) {
+        next.focus();
+        next.setSelectionRange(pos, pos);
+      }
+    });
+  }
+  container.querySelector('#favOnlyBtn')?.addEventListener('click', () => {
+    state.favOnly = !state.favOnly;
+    renderClosetView(container, ctx);
+  });
+
+  // Open item detail compact
+  container.querySelectorAll('[data-item-id]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const item = items.find((i) => i.id === btn.dataset.itemId);
+      if (item) openItemDetailModal(item, ctx);
+    });
+  });
+}
+
+export function openItemDetailModal(item, ctx) {
+  let confirmDelete = false;
+
+  ctx.openModal({
+    title: item.name,
+    render(bodyEl, close) {
+      const draw = () => {
+        bodyEl.innerHTML = `
+          <div class="velvet-preview">
+            <img src="${esc(item.image)}" alt="${esc(item.name)}">
+          </div>
+          <div class="detail-meta-row">
+            <span class="tag-pill">${esc(item.category)}</span>
+            ${(item.colors || []).map((c) => `<span class="tag-pill">${esc(c)}</span>`).join('')}
+            ${(item.seasons || []).map((s) => `<span class="tag-pill">${esc(s)}</span>`).join('')}
+            ${(item.vibes || []).map((v) => `<span class="tag-pill">${esc(v)}</span>`).join('')}
+            ${item.isSample ? '<span class="tag-pill" style="background:#FFF6E6;">sample</span>' : ''}
+          </div>
+          ${item.notes ? `<p style="margin:0 0 10px;font-size:13px;color:var(--berry-soft);font-style:italic;">“${esc(item.notes)}”</p>` : ''}
+          <p style="margin:0;font-size:11.5px;color:var(--berry-muted);">
+            Worn ${item.wearCount || 0} time${(item.wearCount || 0) === 1 ? '' : 's'}${item.lastWorn ? ` · Last worn ${esc(item.lastWorn)}` : ''}
+          </p>
+
+          <button class="btn-primary btn-full" id="detailStyleBtn" style="margin-top:12px;" type="button">Style This Piece ✨</button>
+          <div class="detail-actions">
+            <button class="btn-secondary" id="detailFavBtn" type="button">${item.favorite ? '♥ Favorited' : '♡ Favorite'}</button>
+            <button class="btn-secondary" id="detailEditBtn" type="button">Edit Details</button>
+          </div>
+          <div style="margin-top:12px;text-align:center;">
+            ${confirmDelete
+              ? `<div style="display:flex;gap:8px;justify-content:center;">
+                  <button class="btn-danger" id="detailConfirmDelBtn" type="button">Yes, remove piece</button>
+                  <button class="btn-ghost" id="detailCancelDelBtn" type="button">Keep</button>
+                </div>`
+              : `<button class="btn-ghost" id="detailDelBtn" type="button" style="color:var(--berry-muted);font-size:12px;">Remove from closet</button>`
+            }
+          </div>
+        `;
+
+        bodyEl.querySelector('#detailStyleBtn').addEventListener('click', () => {
+          close();
+          ctx.styleThisPiece(item.id);
+        });
+        bodyEl.querySelector('#detailFavBtn').addEventListener('click', async () => {
+          item.favorite = !item.favorite;
+          await ctx.saveClosetItem(item);
+          draw();
+        });
+        bodyEl.querySelector('#detailEditBtn').addEventListener('click', () => {
+          close();
+          ctx.openAddModal(item);
+        });
+        bodyEl.querySelector('#detailDelBtn')?.addEventListener('click', () => {
+          confirmDelete = true;
+          draw();
+        });
+        bodyEl.querySelector('#detailCancelDelBtn')?.addEventListener('click', () => {
+          confirmDelete = false;
+          draw();
+        });
+        bodyEl.querySelector('#detailConfirmDelBtn')?.addEventListener('click', async () => {
+          await ctx.removeClosetItem(item.id);
+          close();
+        });
+      };
+      draw();
+    }
+  });
+}

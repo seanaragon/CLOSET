@@ -1,0 +1,223 @@
+// Personal Stylist View — Offline Smart Stylist (Free) + Optional Gemini AI Stylist
+
+import { askGeminiStylist, getGeminiKey } from '../gemini.js';
+import { generateRecommendations } from '../stylist.js';
+
+const VIBES = ['any', 'cafe', 'date', 'casual', 'dressy', 'office', 'cozy'];
+const WEATHERS = [
+  { key: 'warm', label: 'Warm ☀️' },
+  { key: 'breezy', label: 'Breezy 🎀' },
+  { key: 'cool', label: 'Cool 🧣' },
+  { key: 'rainy', label: 'Rainy 🌧' }
+];
+
+function esc(str = '') {
+  return String(str).replace(/[&<>"']/g, (c) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[c]));
+}
+
+export function renderStylistView(container, ctx) {
+  const { state } = ctx;
+  const items = state.items || [];
+  if (!state.stylistVibe) state.stylistVibe = 'any';
+  if (!state.stylistWeather) state.stylistWeather = 'breezy';
+  if (state.stylistAnchorId && !items.some((i) => i.id === state.stylistAnchorId)) {
+    state.stylistAnchorId = null;
+  }
+
+  if (items.length < 2) {
+    container.innerHTML = `
+      <div class="scallop-card empty-closet">
+        <svg class="empty-bow" viewBox="0 0 80 48"><use href="#icon-bow"/></svg>
+        <h2 class="section-heading">Meet Your Personal Stylist</h2>
+        <p class="section-sub">Add a couple of outfits to your closet (or load our sample pieces) and I’ll curate cute combinations for any mood or weather.</p>
+        <div class="empty-actions">
+          <button class="btn-primary btn-full" id="stylistAddBtn" type="button">Add Piece ✨</button>
+          <button class="btn-secondary btn-full" id="stylistSampleBtn" type="button">Try Sample Wardrobe 🎀</button>
+        </div>
+      </div>
+    `;
+    container.querySelector('#stylistAddBtn')?.addEventListener('click', () => ctx.openAddModal());
+    container.querySelector('#stylistSampleBtn')?.addEventListener('click', () => ctx.loadSamples());
+    return;
+  }
+
+  const recs = state.geminiRecs?.length
+    ? state.geminiRecs
+    : generateRecommendations(items, {
+        vibe: state.stylistVibe,
+        weather: state.stylistWeather,
+        anchorId: state.stylistAnchorId,
+        limit: 4
+      });
+
+  const anchorItem = state.stylistAnchorId ? items.find((i) => i.id === state.stylistAnchorId) : null;
+  const hasKey = !!getGeminiKey();
+
+  container.innerHTML = `
+    <div class="scallop-card stylist-filters">
+      <h2 class="section-heading">Personal Stylist</h2>
+      <p class="section-sub">Curated strictly from pieces hanging inside Jagiya's Closet.</p>
+
+      <div class="field-label">Occasion / Mood</div>
+      <div class="pill-row" style="margin-bottom:10px;">
+        ${VIBES.map((v) => `
+          <button class="chip ${state.stylistVibe === v ? 'active' : ''}" data-svibe="${v}" type="button" style="text-transform:capitalize;">
+            ${v === 'any' ? 'Any Mood' : v}
+          </button>
+        `).join('')}
+      </div>
+
+      <div class="field-label">Weather</div>
+      <div class="pill-row" style="margin-bottom:10px;">
+        ${WEATHERS.map((w) => `
+          <button class="chip ${state.stylistWeather === w.key ? 'active' : ''}" data-sweather="${w.key}" type="button">${w.label}</button>
+        `).join('')}
+      </div>
+
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+        ${anchorItem
+          ? `<button class="chip active" id="clearAnchorBtn" type="button">Styling: ${esc(anchorItem.name)} ✕</button>`
+          : `<button class="btn-secondary btn-sm" id="pickAnchorBtn" type="button">Style Around One Piece…</button>`
+        }
+        <button class="btn-primary btn-sm" id="askGeminiBtn" type="button" ${state.geminiBusy ? 'disabled' : ''}>
+          ${state.geminiBusy ? 'Asking Gemini…' : 'Ask Gemini ✨'}
+        </button>
+      </div>
+      ${state.geminiRecs?.length ? `
+        <div style="margin-top:8px;display:flex;align-items:center;justify-content:space-between;font-size:11px;color:var(--gold-dark);">
+          <span>Showing Gemini Stylist picks ✨</span>
+          <button class="btn-ghost btn-sm" id="backToBuiltinBtn" type="button" style="padding:2px 6px;">Back to free stylist</button>
+        </div>
+      ` : ''}
+    </div>
+
+    ${recs.length
+      ? recs.map((rec, idx) => `
+          <div class="scallop-card rec-card">
+            <div class="rec-header">
+              <h3 class="rec-title">${esc(rec.title)}</h3>
+              <span class="match-badge">${rec.source === 'gemini' ? 'Gemini Pick' : `${rec.score}% Match`}</span>
+            </div>
+            <div class="rec-pieces-strip">
+              ${rec.items.map((it) => `
+                <div class="rec-piece-tile">
+                  <img src="${esc(it.image)}" alt="${esc(it.name)}">
+                  <div style="font-size:9.5px;color:var(--berry-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(it.name)}</div>
+                </div>
+              `).join('')}
+            </div>
+            <p class="rec-note">“${esc(rec.note)}”</p>
+            <div class="rec-actions">
+              <button class="btn-secondary btn-sm" data-open-builder="${idx}" type="button" style="flex:1;">Open in Builder</button>
+              <button class="btn-primary btn-sm" data-save-rec="${idx}" type="button" style="flex:1;">Save Look 💕</button>
+            </div>
+          </div>
+        `).join('')
+      : `<div class="scallop-card" style="text-align:center;color:var(--berry-muted);">Try switching mood or clearing the locked piece to see more combos.</div>`
+    }
+  `;
+
+  container.querySelectorAll('[data-svibe]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.stylistVibe = btn.dataset.svibe;
+      state.geminiRecs = null;
+      renderStylistView(container, ctx);
+    });
+  });
+  container.querySelectorAll('[data-sweather]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.stylistWeather = btn.dataset.sweather;
+      state.geminiRecs = null;
+      renderStylistView(container, ctx);
+    });
+  });
+
+  container.querySelector('#clearAnchorBtn')?.addEventListener('click', () => {
+    state.stylistAnchorId = null;
+    state.geminiRecs = null;
+    renderStylistView(container, ctx);
+  });
+
+  container.querySelector('#pickAnchorBtn')?.addEventListener('click', () => {
+    ctx.openModal({
+      title: 'Style This Piece',
+      render(bodyEl, close) {
+        bodyEl.innerHTML = `
+          <div class="closet-grid">
+            ${items.map((it) => `
+              <button class="closet-mini-card" data-anchor-pick="${esc(it.id)}" type="button">
+                <div class="garment-thumb"><img src="${esc(it.image)}" alt="${esc(it.name)}"></div>
+                <div class="garment-name">${esc(it.name)}</div>
+              </button>
+            `).join('')}
+          </div>
+        `;
+        bodyEl.querySelectorAll('[data-anchor-pick]').forEach((b) => {
+          b.addEventListener('click', () => {
+            state.stylistAnchorId = b.dataset.anchorPick;
+            state.geminiRecs = null;
+            close();
+            renderStylistView(container, ctx);
+          });
+        });
+      }
+    });
+  });
+
+  container.querySelector('#askGeminiBtn')?.addEventListener('click', async () => {
+    if (!hasKey) {
+      ctx.toast('Add your optional Gemini key in Settings for AI notes ✨');
+      ctx.openSettings();
+      return;
+    }
+    state.geminiBusy = true;
+    renderStylistView(container, ctx);
+    try {
+      const picks = await askGeminiStylist(items, {
+        vibe: state.stylistVibe,
+        weather: state.stylistWeather,
+        anchorId: state.stylistAnchorId
+      });
+      if (picks.length) {
+        state.geminiRecs = picks;
+        ctx.burstSparkles();
+      } else {
+        ctx.toast('Gemini returned no matches — showing free stylist picks.');
+      }
+    } catch (err) {
+      ctx.toast(err.message || 'Could not reach Gemini right now.');
+    } finally {
+      state.geminiBusy = false;
+      renderStylistView(container, ctx);
+    }
+  });
+
+  container.querySelector('#backToBuiltinBtn')?.addEventListener('click', () => {
+    state.geminiRecs = null;
+    renderStylistView(container, ctx);
+  });
+
+  container.querySelectorAll('[data-open-builder]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const rec = recs[Number(btn.dataset.openBuilder)];
+      if (!rec) return;
+      ctx.loadItemsIntoBuilder(rec.items.map((i) => i.id));
+    });
+  });
+
+  container.querySelectorAll('[data-save-rec]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const rec = recs[Number(btn.dataset.saveRec)];
+      if (!rec) return;
+      await ctx.saveLook({
+        name: rec.title,
+        occasion: state.stylistVibe === 'any' ? 'cafe' : state.stylistVibe,
+        itemIds: rec.items.map((i) => i.id),
+        canvasLayout: null
+      });
+      ctx.burstSparkles();
+    });
+  });
+}

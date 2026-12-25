@@ -1,0 +1,9 @@
+.DS_Store
+Thumbs.db
+desktop.ini
+.env
+.env.*
+*.local
+node_modules/
+_tmp_*.html
+_tmp_*.png

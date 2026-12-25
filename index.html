@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+  <meta name="description" content="Jagiya's Closet — a Flower Knows Strawberry Rococo animated wardrobe, flat-lay outfit builder & AI stylist.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Jagiya's">
+  <meta name="theme-color" content="#F9DCE6">
+  <title>Jagiya's Closet</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" href="icon-192.png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Quicksand:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <!-- Reusable ornate SVG symbols -->
+  <svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">
+    <defs>
+      <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#F1DCBA"/>
+        <stop offset="48%" stop-color="#C9A46B"/>
+        <stop offset="100%" stop-color="#A67E47"/>
+      </linearGradient>
+      <linearGradient id="ribbonGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#F7C6D6"/>
+        <stop offset="55%" stop-color="#E598B3"/>
+        <stop offset="100%" stop-color="#CE7897"/>
+      </linearGradient>
+      <linearGradient id="velvetGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#F0BCCF"/>
+        <stop offset="100%" stop-color="#D78FA9"/>
+      </linearGradient>
+      <symbol id="icon-bow" viewBox="0 0 80 48">
+        <path d="M40 23 C33 10, 14 4, 8 15 C4 23, 12 31, 24 29 C32 28, 37 25, 40 23Z" fill="url(#ribbonGrad)" stroke="#C06C8A" stroke-width="1.2"/>
+        <path d="M40 23 C47 10, 66 4, 72 15 C76 23, 68 31, 56 29 C48 28, 43 25, 40 23Z" fill="url(#ribbonGrad)" stroke="#C06C8A" stroke-width="1.2"/>
+        <path d="M36 27 C30 33, 21 40, 14 46 L21 42 L26 47 C31 40, 36 33, 39 28Z" fill="url(#ribbonGrad)" stroke="#C06C8A" stroke-width="1.1"/>
+        <path d="M44 27 C50 33, 59 40, 66 46 L59 42 L54 47 C49 40, 44 33, 41 28Z" fill="url(#ribbonGrad)" stroke="#C06C8A" stroke-width="1.1"/>
+        <ellipse cx="40" cy="23.5" rx="7" ry="6" fill="#FCE5ED" stroke="#C9A46B" stroke-width="1.6"/>
+        <circle cx="40" cy="23.5" r="2.6" fill="#FFFDFB" opacity="0.8"/>
+      </symbol>
+      <symbol id="icon-hanger" viewBox="0 0 120 44">
+        <path d="M60 15 C60 11, 56 9, 55.5 6 C55 2.5, 58.2 1, 60.8 1.5 C63.5 2, 64.5 4.8, 63 7.5" fill="none" stroke="url(#goldGrad)" stroke-width="2.6" stroke-linecap="round"/>
+        <path d="M60 15 L14 36 C10.5 37.6, 11.4 42, 15.5 42 L104.5 42 C108.6 42, 109.5 37.6, 106 36 Z" fill="url(#velvetGrad)" stroke="#C9A46B" stroke-width="1.5" stroke-linejoin="round"/>
+        <path d="M22 38 L98 38" stroke="#FFF4F8" stroke-width="1.1" opacity="0.55"/>
+        <circle cx="60" cy="17" r="2.4" fill="#FFF8F5" stroke="#C9A46B" stroke-width="1"/>
+      </symbol>
+      <symbol id="icon-sparkle" viewBox="0 0 24 24">
+        <path d="M12 1 L14.4 9.6 L23 12 L14.4 14.4 L12 23 L9.6 14.4 L1 12 L9.6 9.6 Z" fill="currentColor"/>
+      </symbol>
+    </defs>
+  </svg>
+
+  <div class="boutique-backdrop">
+    <div class="app-shell" id="appShell">
+      <!-- Top Boutique Header -->
+      <header class="app-header">
+        <button class="icon-btn" id="closeDoorsBtn" type="button" aria-label="Replay armoire doors" title="Armoire Entrance">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="3" width="16" height="18" rx="2"/>
+            <line x1="12" y1="3" x2="12" y2="21"/>
+            <circle cx="9.5" cy="12" r="0.8" fill="currentColor"/>
+            <circle cx="14.5" cy="12" r="0.8" fill="currentColor"/>
+          </svg>
+        </button>
+
+        <div class="brand-crest">
+          <div class="brand-title">Jagiya's Closet</div>
+          <div class="brand-sub" id="brandSub">
+            <svg class="mini-spark" viewBox="0 0 24 24"><use href="#icon-sparkle"/></svg>
+            <span id="itemCountLabel">Strawberry Rococo</span>
+            <svg class="mini-spark" viewBox="0 0 24 24"><use href="#icon-sparkle"/></svg>
+          </div>
+        </div>
+
+        <button class="icon-btn" id="settingsBtn" type="button" aria-label="Open settings" title="Settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3.2"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+        </button>
+      </header>
+
+      <!-- Main View Container -->
+      <main class="app-main" id="appMain"></main>
+
+      <!-- Bottom Satin Dock -->
+      <nav class="bottom-dock" aria-label="Primary navigation">
+        <button class="dock-btn active" data-tab="closet" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 6a2 2 0 1 1 2-2"/>
+            <path d="M12 6v2L3.5 14.5A1.5 1.5 0 0 0 4.4 17h15.2a1.5 1.5 0 0 0 .9-2.5L12 8z"/>
+          </svg>
+          <span>Closet</span>
+        </button>
+        <button class="dock-btn" data-tab="outfit" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M8 3h8l3 4-3 2v12H8V9L5 7l3-4z"/>
+            <path d="M10 3a2 2 0 0 0 4 0"/>
+          </svg>
+          <span>Outfits</span>
+        </button>
+        <button class="dock-add-btn" id="openAddBtn" type="button" aria-label="Add piece to closet">
+          <span class="dock-add-ring">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+              <line x1="12" y1="5" x2="12" y2="19"/>
+              <line x1="5" y1="12" x2="19" y2="12"/>
+            </svg>
+          </span>
+          <span class="dock-add-label">Add</span>
+        </button>
+        <button class="dock-btn" data-tab="stylist" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2l2.1 6.4L20.5 10.5l-6.4 2.1L12 19l-2.1-6.4L3.5 10.5l6.4-2.1L12 2z"/>
+            <path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16z"/>
+          </svg>
+          <span>Stylist</span>
+        </button>
+        <button class="dock-btn" data-tab="lookbook" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78L12 21.23l8.84-8.84a5.5 5.5 0 0 0 0-7.78z"/>
+          </svg>
+          <span>Looks</span>
+        </button>
+      </nav>
+
+      <!-- Armoire Double-Door Entrance Overlay -->
+      <div class="armoire-overlay" id="armoireOverlay" role="dialog" aria-label="Enter Jagiya's Closet">
+        <div class="armoire-glow"></div>
+        <div class="armoire-stage">
+          <div class="armoire-frame">
+            <div class="armoire-door armoire-door-left">
+              <div class="door-arch">
+                <div class="door-filigree-top"></div>
+                <div class="door-panel-inner">
+                  <span class="door-flute"></span>
+                  <span class="door-flute"></span>
+                  <span class="door-flute"></span>
+                </div>
+                <div class="door-rose-motif">✿</div>
+              </div>
+              <div class="door-knob door-knob-left"></div>
+            </div>
+
+            <div class="armoire-door armoire-door-right">
+              <div class="door-arch">
+                <div class="door-filigree-top"></div>
+                <div class="door-panel-inner">
+                  <span class="door-flute"></span>
+                  <span class="door-flute"></span>
+                  <span class="door-flute"></span>
+                </div>
+                <div class="door-rose-motif">✿</div>
+              </div>
+              <div class="door-knob door-knob-right"></div>
+            </div>
+
+            <button class="armoire-center-clasp" id="openArmoireBtn" type="button" aria-label="Tap to open Jagiya's Closet">
+              <div class="cameo-oval">
+                <div class="cameo-ring">
+                  <span class="cameo-kicker">Strawberry Rococo</span>
+                  <h1 class="cameo-title">Jagiya's<br>Closet</h1>
+                  <span class="cameo-divider">✦ ── ✦</span>
+                  <span class="cameo-cta">Tap bow to open</span>
+                </div>
+              </div>
+              <svg class="clasp-bow" viewBox="0 0 80 48"><use href="#icon-bow"/></svg>
+            </button>
+          </div>
+          <div class="armoire-base-trim"></div>
+        </div>
+      </div>
+
+      <!-- Generic Modal Mount -->
+      <div class="modal-root" id="modalRoot" hidden></div>
+
+      <!-- Sparkle Burst Layer -->
+      <div class="sparkle-layer" id="sparkleLayer" aria-hidden="true"></div>
+
+      <!-- Toast Notification -->
+      <div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
+
+      <!-- Update Pop-Up Modal -->
+      <div class="update-overlay" id="updateOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="updateTitle">
+        <div class="update-compact">
+          <svg class="update-bow" viewBox="0 0 80 48"><use href="#icon-bow"/></svg>
+          <span class="update-pill" id="updateVersionPill">v1.0.0</span>
+          <h2 class="update-title" id="updateTitle">A New Wardrobe Update Is Ready!</h2>
+          <p class="update-subtitle" id="updateSubtitle">Fresh touches have arrived from GitHub. Your clothes &amp; saved looks stay completely safe.</p>
+          <ul class="update-notes" id="updateNotes"></ul>
+          <div class="update-actions">
+            <button type="button" class="btn-primary btn-full" id="updateApplyBtn">Update Now ✨</button>
+            <button type="button" class="btn-ghost btn-full" id="updateLaterBtn">Later</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
