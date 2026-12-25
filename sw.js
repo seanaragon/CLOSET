@@ -1,4 +1,4 @@
-const CACHE = 'abuyas-closet-1.5.0';
+const CACHE = 'abuyas-closet-1.6.1';
 const CORE = [
   './',
   'index.html',
@@ -9,6 +9,7 @@ const CORE = [
   'css/styles.css',
   'src/main.js',
   'src/db.js',
+  'src/theme.js',
   'src/samples.js',
   'src/bg-remove.js',
   'src/gemini.js',

@@ -1,8 +1,10 @@
-// Lookbook Gallery (with OOTD Log) & Settings Sheet (Gemini API Key, Backup/Restore, GitHub Update Check)
+// Lookbook Gallery (with OOTD Log), Full Outfit Lookbook Viewer & Settings Sheet (Theme Customizer, Gemini Key, Backup, Update Check)
 
-import { getGeminiKey, getGeminiModels, setGeminiKey, setGeminiModels, testGeminiKey } from '../gemini.js';
 import { exportBackup, getPrefs, importBackup, setPrefs } from '../db.js';
+import { getGeminiKey, getGeminiModels, setGeminiKey, setGeminiModels, testGeminiKey } from '../gemini.js';
 import { exportOutfitCard } from '../share-card.js';
+import { getTheme, saveTheme, THEME_PRESETS } from '../theme.js';
+import { openItemDetailModal } from './closet-view.js';
 
 function esc(str = '') {
   return String(str).replace(/[&<>"']/g, (c) => ({
@@ -21,7 +23,7 @@ export function renderLookbookView(container, ctx) {
   container.innerHTML = `
     <div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:4px;">
       <h2 class="section-heading">My Lookbook</h2>
-      <span style="font-size:11.5px;color:var(--berry-muted);">${outfits.length} saved</span>
+      <span style="font-size:11.5px;color:var(--ink-3);">${outfits.length} saved</span>
     </div>
 
     ${ootd.length ? `
@@ -50,11 +52,13 @@ export function renderLookbookView(container, ctx) {
             const lookItems = (look.itemIds || []).map((id) => itemsById.get(id)).filter(Boolean);
             return `
               <div class="look-card">
-                <div class="look-collage">
-                  ${lookItems.slice(0, 4).map((it) => `<img src="${esc(it.image)}" alt="${esc(it.name)}">`).join('')}
-                </div>
-                <h3 class="look-name">${esc(look.name)}</h3>
-                <div class="look-occasion" style="text-transform:capitalize;">${esc(look.occasion || 'saved')} · ${lookItems.length} pieces</div>
+                <button class="look-card-tap" data-view-look="${esc(look.id)}" type="button" aria-label="View ${esc(look.name)}">
+                  <div class="look-collage">
+                    ${lookItems.slice(0, 4).map((it) => `<img src="${esc(it.image)}" alt="${esc(it.name)}">`).join('')}
+                  </div>
+                  <h3 class="look-name">${esc(look.name)}</h3>
+                  <div class="look-occasion" style="text-transform:capitalize;">${esc(look.occasion || 'saved')} · ${lookItems.length} pieces</div>
+                </button>
                 <div class="look-actions">
                   <button class="btn-primary btn-sm" data-wore="${esc(look.id)}" type="button" style="flex:1;padding:6px 10px;font-size:11px;">Wore Today</button>
                   <button class="share-icon-btn" data-share-look="${esc(look.id)}" type="button" title="Share Outfit Card" aria-label="Share Outfit Card">
@@ -81,6 +85,13 @@ export function renderLookbookView(container, ctx) {
     b.addEventListener('click', () => {
       state.lookFilter = b.dataset.lfilter;
       renderLookbookView(container, ctx);
+    });
+  });
+
+  container.querySelectorAll('[data-view-look]').forEach((b) => {
+    b.addEventListener('click', () => {
+      const look = outfits.find((o) => o.id === b.dataset.viewLook);
+      if (look) openLookViewerModal(look, ctx);
     });
   });
 
@@ -125,12 +136,12 @@ export function renderLookbookView(container, ctx) {
       } else {
         b.dataset.confirm = '1';
         b.textContent = 'Delete?';
-        b.style.color = '#A43A59';
+        b.style.color = '#B84266';
         setTimeout(() => {
           if (b.isConnected) {
             b.dataset.confirm = '';
             b.textContent = '✕';
-            b.style.color = 'var(--berry-muted)';
+            b.style.color = 'var(--ink-3)';
           }
         }, 3000);
       }
@@ -138,25 +149,236 @@ export function renderLookbookView(container, ctx) {
   });
 }
 
+// ==========================================================================
+// Full Editorial Outfit Viewer (Head-to-Toe or Exact Canvas Collage)
+// ==========================================================================
+export function openLookViewerModal(look, ctx, { previewOnly = false, onRequestSave = null } = {}) {
+  const byId = new Map((ctx.state.items || []).map((i) => [i.id, i]));
+  const lookItems = (look.itemIds || []).map((id) => byId.get(id)).filter(Boolean);
+  const inWashCount = lookItems.filter((i) => i.inLaundry).length;
+
+  const jackets = lookItems.filter((i) => i.category === 'jackets');
+  const dresses = lookItems.filter((i) => i.category === 'dresses');
+  const tops = lookItems.filter((i) => i.category === 'tops');
+  const bottoms = lookItems.filter((i) => ['pants', 'shorts', 'skirts'].includes(i.category));
+  const shoes = lookItems.filter((i) => i.category === 'shoes');
+  const accessories = lookItems.filter((i) => i.category === 'accessories');
+
+  const dateLabel = look.createdAt
+    ? new Date(look.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+    : 'Preview';
+
+  const hasCanvas = Array.isArray(look.canvasLayout) && look.canvasLayout.length > 0;
+
+  let stageHtml = '';
+  if (hasCanvas) {
+    stageHtml = `
+      <div class="viewer-canvas-mirror">
+        ${look.canvasLayout.map((p) => {
+          const it = byId.get(p.itemId);
+          if (!it) return '';
+          return `
+            <button class="viewer-canvas-item" data-viewer-item="${esc(it.id)}" type="button"
+              style="transform:translate(${Math.round(p.x * 0.88)}px, ${Math.round(p.y * 0.86)}px) rotate(${p.rot || 0}deg) scale(${p.scale || 1}); z-index:${p.z || 1};">
+              <img src="${esc(it.image)}" alt="${esc(it.name)}">
+            </button>
+          `;
+        }).join('')}
+      </div>
+    `;
+  } else {
+    const topTier = [
+      ...jackets.map((it) => `<button class="viewer-piece-btn viewer-piece-outer" data-viewer-item="${esc(it.id)}" type="button"><img src="${esc(it.image)}" alt="${esc(it.name)}"></button>`),
+      ...(dresses.length
+        ? dresses.map((it) => `<button class="viewer-piece-btn viewer-piece-dress" data-viewer-item="${esc(it.id)}" type="button"><img src="${esc(it.image)}" alt="${esc(it.name)}"></button>`)
+        : tops.map((it) => `<button class="viewer-piece-btn viewer-piece-top" data-viewer-item="${esc(it.id)}" type="button"><img src="${esc(it.image)}" alt="${esc(it.name)}"></button>`))
+    ].join('');
+
+    const midTier = !dresses.length && bottoms.length
+      ? bottoms.map((it) => `<button class="viewer-piece-btn viewer-piece-bottom" data-viewer-item="${esc(it.id)}" type="button"><img src="${esc(it.image)}" alt="${esc(it.name)}"></button>`).join('')
+      : '';
+
+    const bottomTier = [
+      ...shoes.map((it) => `<button class="viewer-piece-btn viewer-piece-shoe" data-viewer-item="${esc(it.id)}" type="button"><img src="${esc(it.image)}" alt="${esc(it.name)}"></button>`),
+      ...accessories.map((it) => `<button class="viewer-piece-btn viewer-piece-acc" data-viewer-item="${esc(it.id)}" type="button"><img src="${esc(it.image)}" alt="${esc(it.name)}"></button>`)
+    ].join('');
+
+    stageHtml = `
+      ${topTier ? `<div class="viewer-tier">${topTier}</div>` : ''}
+      ${midTier ? `<div class="viewer-tier">${midTier}</div>` : ''}
+      ${bottomTier ? `<div class="viewer-tier">${bottomTier}</div>` : ''}
+    `;
+  }
+
+  let confirmDel = false;
+
+  ctx.openModal({
+    title: look.name || 'Outfit View',
+    render(bodyEl, close) {
+      const draw = () => {
+        bodyEl.innerHTML = `
+          <div class="outfit-viewer-stage">
+            ${lookItems.length ? stageHtml : `<div style="color:var(--ink-3);font-size:13px;">No pieces selected yet.</div>`}
+          </div>
+
+          <div class="detail-meta-row" style="margin-top:0;">
+            ${look.occasion ? `<span class="tag-pill">${esc(look.occasion)}</span>` : ''}
+            <span class="tag-pill">${lookItems.length} piece${lookItems.length === 1 ? '' : 's'}</span>
+            <span class="tag-pill">${esc(dateLabel)}</span>
+            ${inWashCount ? `<span class="tag-pill" style="color:var(--danger);">${inWashCount} in wash</span>` : ''}
+          </div>
+
+          ${lookItems.length ? `
+            <div class="field-label">Pieces in this look</div>
+            <div class="rec-pieces-strip" style="margin-bottom:14px;">
+              ${lookItems.map((it) => `
+                <button class="rec-piece-tile" data-viewer-item="${esc(it.id)}" type="button">
+                  <img src="${esc(it.image)}" alt="${esc(it.name)}">
+                  <div style="font-size:10px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(it.name)}</div>
+                </button>
+              `).join('')}
+            </div>
+          ` : ''}
+
+          ${previewOnly
+            ? `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                <button class="btn-secondary" id="viewerShareBtn" type="button">
+                  <svg viewBox="0 0 24 24"><use href="#icon-share"/></svg>
+                  Share Card
+                </button>
+                <button class="btn-primary" id="viewerSaveBtn" type="button">Save Look</button>
+              </div>`
+            : `<button class="btn-primary btn-full" id="viewerWoreBtn" type="button" style="margin-bottom:8px;">Wore Today</button>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                <button class="btn-secondary" id="viewerShareBtn" type="button">
+                  <svg viewBox="0 0 24 24"><use href="#icon-share"/></svg>
+                  Share Card
+                </button>
+                <button class="btn-secondary" id="viewerEditBtn" type="button">Edit in Outfits</button>
+              </div>
+              <div style="text-align:center;margin-top:12px;">
+                ${confirmDel
+                  ? `<div style="display:flex;gap:8px;justify-content:center;">
+                      <button class="btn-danger" id="viewerConfirmDelBtn" type="button">Yes, delete look</button>
+                      <button class="btn-ghost" id="viewerCancelDelBtn" type="button">Keep</button>
+                    </div>`
+                  : `<button class="btn-ghost" id="viewerDelBtn" type="button" style="color:var(--ink-3);font-size:12px;">Delete look</button>`
+                }
+              </div>`
+          }
+        `;
+
+        bodyEl.querySelectorAll('[data-viewer-item]').forEach((b) => {
+          b.addEventListener('click', () => {
+            const it = byId.get(b.dataset.viewerItem);
+            if (!it) return;
+            close();
+            openItemDetailModal(it, ctx);
+          });
+        });
+
+        bodyEl.querySelector('#viewerShareBtn')?.addEventListener('click', async () => {
+          try {
+            const mode = await exportOutfitCard({ name: look.name, occasion: look.occasion, items: lookItems });
+            if (mode === 'downloaded') ctx.toast('Outfit card saved');
+            else if (mode === 'shared') ctx.toast('Shared outfit card');
+          } catch (err) {
+            ctx.toast(err.message || 'Could not export outfit card.');
+          }
+        });
+
+        bodyEl.querySelector('#viewerSaveBtn')?.addEventListener('click', () => {
+          close();
+          if (onRequestSave) onRequestSave();
+        });
+
+        bodyEl.querySelector('#viewerWoreBtn')?.addEventListener('click', async () => {
+          await ctx.logLookToday(look);
+          ctx.burstSparkles();
+          close();
+        });
+
+        bodyEl.querySelector('#viewerEditBtn')?.addEventListener('click', () => {
+          close();
+          ctx.loadItemsIntoBuilder(look.itemIds || [], look.canvasLayout || null);
+        });
+
+        bodyEl.querySelector('#viewerDelBtn')?.addEventListener('click', () => {
+          confirmDel = true;
+          draw();
+        });
+        bodyEl.querySelector('#viewerCancelDelBtn')?.addEventListener('click', () => {
+          confirmDel = false;
+          draw();
+        });
+        bodyEl.querySelector('#viewerConfirmDelBtn')?.addEventListener('click', async () => {
+          await ctx.removeLook(look.id);
+          close();
+        });
+      };
+
+      draw();
+    }
+  });
+}
+
+// ==========================================================================
+// Settings Sheet (with Appearance & Theme Customizer)
+// ==========================================================================
 export function openSettingsModal(ctx) {
   ctx.openModal({
-    title: 'Boutique Settings',
+    title: 'Settings',
     render(bodyEl, close) {
       let keyVal = getGeminiKey();
       const models = getGeminiModels();
       let imageModel = models.imageModel;
       let textModel = models.textModel;
       let prefs = getPrefs();
+      let theme = getTheme();
       let testStatus = '';
       let testError = false;
 
       const draw = () => {
         const hasSamples = (ctx.state.items || []).some((i) => i.isSample);
+        const currentAccent = theme.customAccent
+          || THEME_PRESETS.find((p) => p.id === theme.presetId)?.accent
+          || '#DC6D93';
+
         bodyEl.innerHTML = `
+          <div class="settings-card">
+            <h3>Appearance &amp; Theme</h3>
+            <p class="settings-note">Personalize your closet palette, doors, and accents — changes apply instantly.</p>
+            <div class="theme-presets-grid">
+              ${THEME_PRESETS.map((p) => {
+                const isActive = theme.presetId === p.id && !theme.customAccent;
+                return `
+                  <button class="theme-swatch-card ${isActive ? 'active' : ''}" data-preset="${p.id}" type="button">
+                    <span class="theme-swatch-orb" style="background:${p.swatchBg};">
+                      <span class="theme-swatch-accent" style="background:${p.accent};"></span>
+                    </span>
+                    <span>${esc(p.name)}</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+
+            <div class="theme-custom-row">
+              <div class="weather-seg" role="group" aria-label="Theme mode">
+                <button class="chip ${theme.mode === 'light' ? 'active' : ''}" data-tmode="light" type="button" style="padding:5px 10px;font-size:11px;">Light</button>
+                <button class="chip ${theme.mode === 'dark' ? 'active' : ''}" data-tmode="dark" type="button" style="padding:5px 10px;font-size:11px;">Dark</button>
+              </div>
+              <label class="color-picker-pill" title="Pick custom accent color">
+                <input type="color" id="customAccentInput" value="${esc(currentAccent)}">
+                <span>Accent</span>
+              </label>
+              <button class="btn-ghost btn-sm" id="resetThemeBtn" type="button" style="padding:4px 8px;font-size:11.5px;">Reset</button>
+            </div>
+          </div>
+
           <div class="settings-card">
             <h3>Gemini API Key (Optional)</h3>
             <p class="settings-note">
-              Saved <strong>only on this device</strong> — never uploaded to GitHub. Leave blank to keep using the free Copy-Prompt workflow with your regular Gemini app!
+              Saved <strong>only on this device</strong> — never uploaded to GitHub. Leave blank to keep using the free Copy-Prompt workflow with your regular Gemini app.
             </p>
             <form class="form-group" onsubmit="return false;">
               <label class="field-label" for="geminiKeyInput">Google AI Studio Key</label>
@@ -184,15 +406,15 @@ export function openSettingsModal(ctx) {
             <h3>Closet Experience</h3>
             <div class="toggle-row">
               <div>
-                <div style="font-weight:700;font-size:13px;">Armoire Doors on Launch</div>
-                <div style="font-size:11.5px;color:var(--berry-muted);">Swing open the Rococo doors every time</div>
+                <div style="font-weight:700;font-size:13px;">Closet Doors on Launch</div>
+                <div style="font-size:11.5px;color:var(--ink-3);">Open the double doors every time</div>
               </div>
-              <button class="switch ${prefs.showDoorsOnLaunch ? 'active' : ''}" id="toggleDoors" type="button" aria-label="Toggle armoire doors"></button>
+              <button class="switch ${prefs.showDoorsOnLaunch ? 'active' : ''}" id="toggleDoors" type="button" aria-label="Toggle closet doors"></button>
             </div>
             <div class="toggle-row">
               <div>
                 <div style="font-weight:700;font-size:13px;">Sparkle Celebrations</div>
-                <div style="font-size:11.5px;color:var(--berry-muted);">Golden sparkles when opening &amp; saving</div>
+                <div style="font-size:11.5px;color:var(--ink-3);">Subtle sparkles when opening &amp; saving</div>
               </div>
               <button class="switch ${prefs.sparklesEnabled ? 'active' : ''}" id="toggleSparkles" type="button" aria-label="Toggle sparkles"></button>
             </div>
@@ -223,6 +445,36 @@ export function openSettingsModal(ctx) {
           </div>
         `;
 
+        // Theme controls
+        bodyEl.querySelectorAll('[data-preset]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const p = THEME_PRESETS.find((x) => x.id === btn.dataset.preset);
+            if (!p) return;
+            theme = saveTheme({ presetId: p.id, customAccent: null, mode: p.mode });
+            ctx.toast(`Theme: ${p.name}`);
+            draw();
+          });
+        });
+
+        bodyEl.querySelectorAll('[data-tmode]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const mode = btn.dataset.tmode;
+            theme = saveTheme({ presetId: 'custom', mode });
+            draw();
+          });
+        });
+
+        bodyEl.querySelector('#customAccentInput')?.addEventListener('input', (e) => {
+          theme = saveTheme({ customAccent: e.target.value });
+        });
+
+        bodyEl.querySelector('#resetThemeBtn')?.addEventListener('click', () => {
+          theme = saveTheme({ presetId: 'rose', customAccent: null, mode: 'light' });
+          ctx.toast('Theme reset to Rose Pearl');
+          draw();
+        });
+
+        // Gemini controls
         bodyEl.querySelector('#geminiKeyInput').addEventListener('input', (e) => { keyVal = e.target.value; });
         bodyEl.querySelector('#imgModelInput').addEventListener('input', (e) => { imageModel = e.target.value; });
         bodyEl.querySelector('#txtModelInput').addEventListener('input', (e) => { textModel = e.target.value; });
@@ -251,7 +503,7 @@ export function openSettingsModal(ctx) {
           try {
             setGeminiModels({ imageModel, textModel });
             await testGeminiKey(keyVal);
-            testStatus = 'Connected! Your Gemini key is ready to sparkle ✨';
+            testStatus = 'Connected! Your Gemini key is ready.';
           } catch (err) {
             testError = true;
             testStatus = err.message || 'Connection test failed.';
@@ -287,7 +539,7 @@ export function openSettingsModal(ctx) {
             a.download = `abuyas-closet-backup-${new Date().toISOString().slice(0, 10)}.json`;
             a.click();
             setTimeout(() => URL.revokeObjectURL(url), 1000);
-            ctx.toast('Backup downloaded! 💕');
+            ctx.toast('Backup downloaded');
           } catch (err) {
             ctx.toast(err.message || 'Could not export backup.');
           }
@@ -301,7 +553,7 @@ export function openSettingsModal(ctx) {
             const parsed = JSON.parse(text);
             const res = await importBackup(parsed, 'merge');
             await ctx.refreshData();
-            ctx.toast(`Restored ${res.items} pieces & ${res.outfits} looks ✨`);
+            ctx.toast(`Restored ${res.items} pieces & ${res.outfits} looks`);
             close();
           } catch (err) {
             ctx.toast(err.message || 'Invalid backup file.');
@@ -313,7 +565,7 @@ export function openSettingsModal(ctx) {
           if (found) {
             close();
           } else {
-            ctx.toast(`You’re on the latest version (v${ctx.appVersion}) 💕`);
+            ctx.toast(`You’re on the latest version (v${ctx.appVersion})`);
           }
         });
       };

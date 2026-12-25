@@ -1,10 +1,8 @@
 {
-  "version": "1.5.0",
-  "title": "Abuya's Closet",
+  "version": "1.6.1",
+  "title": "Look View Fix",
   "date": "2026-12-25",
   "notes": [
-    "Rebranded to Abuya's Closet",
-    "Minimalist modern architectural double closet doors on opening",
-    "Canvas slider sync & search toggle highlight polish"
+    "Fixed full-size rendering for SVG flat-lays inside the Outfit View stage"
   ]
 }

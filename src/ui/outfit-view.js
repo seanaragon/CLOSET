@@ -114,7 +114,7 @@ export function renderOutfitView(container, ctx) {
             b.addEventListener('click', () => { occasion = b.dataset.occ; draw(); });
           });
           bodyEl.querySelector('#confirmSaveLookBtn').addEventListener('click', async () => {
-            await ctx.saveLook({
+            const saved = await ctx.saveLook({
               name: lookName.trim() || 'Sweet Look',
               occasion,
               itemIds,
@@ -122,6 +122,9 @@ export function renderOutfitView(container, ctx) {
             });
             ctx.burstSparkles();
             close();
+            if (saved && ctx.openLookViewer) {
+              setTimeout(() => ctx.openLookViewer(saved), 120);
+            }
           });
         };
         draw();
@@ -137,15 +140,18 @@ export function renderOutfitView(container, ctx) {
         <button class="seg-tab" data-bmode="canvas" type="button">Canvas</button>
       </div>
 
-      <div class="outfit-stage">
-        ${activeItems.length
-          ? activeItems.map((it) => `
-              <div class="stage-piece-float">
-                <img src="${esc(it.image)}" alt="${esc(it.name)}">
-              </div>
-            `).join('')
-          : `<div style="text-align:center;color:var(--ink-tertiary);font-size:13px;">Select pieces below to build your look</div>`
-        }
+      <div class="outfit-stage-wrap" id="outfitStageWrap" role="button" tabindex="0" aria-label="View full outfit">
+        <div class="outfit-stage">
+          ${activeItems.length
+            ? activeItems.map((it) => `
+                <div class="stage-piece-float">
+                  <img src="${esc(it.image)}" alt="${esc(it.name)}">
+                </div>
+              `).join('')
+            : `<div style="text-align:center;color:var(--ink-3);font-size:13px;">Select pieces below to build your look</div>`
+          }
+        </div>
+        ${activeItems.length ? `<span class="stage-view-hint">View Look</span>` : ''}
       </div>
 
       <div class="outfit-controls-row" style="grid-template-columns:1fr auto auto 1.2fr;">
@@ -282,6 +288,16 @@ export function renderOutfitView(container, ctx) {
       }
       ctx.toast('Styled a harmonious combo ✨');
       renderOutfitView(container, ctx);
+    });
+
+    // Tap stage preview to admire full head-to-toe Outfit View
+    container.querySelector('#outfitStageWrap')?.addEventListener('click', () => {
+      const ids = getActiveItems().map((i) => i.id);
+      if (!ids.length) return;
+      ctx.openLookViewer(
+        { name: 'Outfit Preview', occasion: 'Preview', itemIds: ids, canvasLayout: null },
+        { previewOnly: true, onRequestSave: () => openSaveLookModal(ids, null) }
+      );
     });
 
     // Share aesthetic outfit card PNG

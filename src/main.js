@@ -12,13 +12,15 @@ import {
   saveItem,
   saveOutfit
 } from './db.js';
+import { applyTheme } from './theme.js';
 import { openAddModal } from './ui/add-modal.js';
 import { renderClosetView } from './ui/closet-view.js';
-import { openSettingsModal, renderLookbookView } from './ui/lookbook-view.js';
+import { openLookViewerModal, openSettingsModal, renderLookbookView } from './ui/lookbook-view.js';
 import { renderOutfitView } from './ui/outfit-view.js';
 import { renderStylistView } from './ui/stylist-view.js';
 
-const APP_VERSION = '1.5.0';
+const APP_VERSION = '1.6.1';
+applyTheme();
 const TAB_ORDER = ['closet', 'outfit', 'stylist', 'lookbook'];
 
 const state = {
@@ -204,6 +206,7 @@ const ctx = {
   updateHeaderMeta,
   openAddModal: (item = null) => openAddModal(ctx, item),
   openSettings: () => openSettingsModal(ctx),
+  openLookViewer: (look, opts = {}) => openLookViewerModal(look, ctx, opts),
   async saveClosetItem(item) {
     await saveItem(item);
     await refreshData();
@@ -237,10 +240,11 @@ const ctx = {
     toast(`Cleared ${n} sample piece${n === 1 ? '' : 's'}`);
   },
   async saveLook(look) {
-    await saveOutfit(look);
+    const saved = await saveOutfit(look);
     state.lookFilter = 'all';
     await refreshData();
     toast('Saved to Looks');
+    return saved;
   },
   async removeLook(id) {
     await deleteOutfit(id);
