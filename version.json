@@ -1,10 +1,9 @@
 {
-  "version": "1.11.0",
-  "title": "Install App Guide",
+  "version": "1.11.1",
+  "title": "iPhone Install Guide",
   "date": "2026-12-25",
   "notes": [
-    "Pre-open Add to Home Screen tutorial for iPhone (Safari) and Android (Chrome)",
-    "Tap How to install as app on the closet doors anytime",
-    "Also accessible under Settings → Install App Guide"
+    "Streamlined pre-open Add to Home Screen tutorial for iPhone (Safari)",
+    "Cleaner card without extra platform tabs"
   ]
 }
