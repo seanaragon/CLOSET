@@ -180,23 +180,29 @@ export function openAddModal(ctx, existingItem = null) {
             `}
           ` : ''}
 
-          ${processedUrl ? `
+          ${processedUrl ? (isEdit ? `
+            <div class="boutique-showcase" style="min-height:190px;max-height:220px;padding:18px 16px 24px;">
+              <span class="showcase-halo" aria-hidden="true"></span>
+              <svg class="sc-spark sc-spark-1" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-sparkle"/></svg>
+              <svg class="sc-spark sc-spark-2" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-sparkle"/></svg>
+              <img class="showcase-garment" style="max-height:164px;" src="${esc(processedUrl)}" alt="Closet preview">
+              <span class="showcase-pedestal" aria-hidden="true"></span>
+            </div>
+          ` : `
             <div class="velvet-preview">
               ${processing
-                ? `<div style="font-size:13px;font-weight:600;color:var(--berry-soft);">Trimming &amp; smoothing edges… ✨</div>`
+                ? `<div style="font-size:13px;font-weight:600;color:var(--ink-2);">Trimming &amp; smoothing edges… ✨</div>`
                 : `<img src="${esc(processedUrl)}" alt="Closet preview">`
               }
             </div>
-            ${!isEdit ? `
-              <div class="cutout-controls">
-                <button class="chip ${removeBg ? 'active' : ''}" id="toggleBgBtn" type="button">
-                  ${removeBg ? 'Cutout ON' : 'Cutout OFF'}
-                </button>
-                <span style="font-size:11px;color:var(--berry-muted);">Edge</span>
-                <input id="tolSlider" type="range" min="15" max="85" value="${tolerance}" ${removeBg ? '' : 'disabled'}>
-              </div>
-            ` : ''}
-          ` : ''}
+            <div class="cutout-controls">
+              <button class="chip ${removeBg ? 'active' : ''}" id="toggleBgBtn" type="button">
+                ${removeBg ? 'Cutout ON' : 'Cutout OFF'}
+              </button>
+              <span style="font-size:11px;color:var(--ink-3);">Edge</span>
+              <input id="tolSlider" type="range" min="15" max="85" value="${tolerance}" ${removeBg ? '' : 'disabled'}>
+            </div>
+          `) : ''}
 
           <div class="form-group">
             <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">

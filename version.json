@@ -1,8 +1,10 @@
 {
-  "version": "1.14.4",
-  "title": "Header Polish",
+  "version": "1.15.0",
+  "title": "Boutique Motion & Showcase",
   "date": "2026-12-25",
   "notes": [
-    "Removed the subtitle text below Abuya's Closet in the header for a cleaner top bar"
+    "Replaced the PNG checkerboard on item views with a soft silk Boutique Showcase backdrop (tap to twirl with sparkles!)",
+    "New spring-pendulum hanging rack physics with center-spotlight focus and moving champagne rod glint",
+    "Playful spring animations across modals, cards, outfit stage, tabs, favorite heart, and shuffle"
   ]
 }

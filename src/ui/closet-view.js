@@ -259,20 +259,82 @@ export function renderClosetView(container, ctx) {
     renderClosetView(container, ctx);
   });
 
-  // Swaying hanger scroll physics
+  // Spring-pendulum physics + center-spotlight for the hanging rack
   const rail = container.querySelector('#hangerRail');
+  const rod = container.querySelector('.hanging-rod');
   if (rail) {
+    const slots = Array.from(rail.querySelectorAll('.hanger-slot'));
     let lastScrollLeft = rail.scrollLeft;
-    let swayTimer = null;
+    let angle = 0;
+    let angVel = 0;
+    let rafId = null;
+
+    const updateSpotlight = () => {
+      const railRect = rail.getBoundingClientRect();
+      const centerX = railRect.left + railRect.width / 2;
+      const maxScroll = Math.max(1, rail.scrollWidth - rail.clientWidth);
+      const progress = Math.max(0, Math.min(1, rail.scrollLeft / maxScroll));
+      if (rod) {
+        rod.style.setProperty('--rod-glint', `${(12 + progress * 76).toFixed(1)}%`);
+      }
+
+      let closestSlot = null;
+      let closestDist = Infinity;
+
+      slots.forEach((slot) => {
+        const rect = slot.getBoundingClientRect();
+        const slotCenter = rect.left + rect.width / 2;
+        const dist = Math.abs(slotCenter - centerX);
+        const norm = Math.min(1, dist / Math.max(1, railRect.width * 0.56));
+        const scale = 1.03 - norm * 0.1;
+        const lift = -4 + norm * 8;
+        const opacity = 1 - norm * 0.24;
+        slot.style.setProperty('--hanger-scale', scale.toFixed(3));
+        slot.style.setProperty('--hanger-lift', `${lift.toFixed(1)}px`);
+        slot.style.setProperty('--hanger-opacity', opacity.toFixed(2));
+        if (dist < closestDist) {
+          closestDist = dist;
+          closestSlot = slot;
+        }
+      });
+
+      slots.forEach((slot) => slot.classList.toggle('is-focused', slot === closestSlot));
+    };
+
+    const tickPhysics = () => {
+      angVel += (-0.17 * angle) - (0.15 * angVel);
+      angle += angVel;
+      angle = Math.max(-11, Math.min(11, angle));
+
+      slots.forEach((slot, idx) => {
+        const wave = Math.sin(idx * 0.55) * 0.14;
+        const tilt = angle * (1 - wave);
+        slot.style.setProperty('--hanger-tilt', `${tilt.toFixed(2)}deg`);
+      });
+
+      updateSpotlight();
+
+      if (Math.abs(angle) > 0.06 || Math.abs(angVel) > 0.06) {
+        rafId = requestAnimationFrame(tickPhysics);
+      } else {
+        angle = 0;
+        angVel = 0;
+        rafId = null;
+        slots.forEach((slot) => slot.style.setProperty('--hanger-tilt', '0deg'));
+        rail.classList.remove('is-physics');
+      }
+    };
+
     rail.addEventListener('scroll', () => {
       const delta = rail.scrollLeft - lastScrollLeft;
       lastScrollLeft = rail.scrollLeft;
-      const dir = Math.max(-7, Math.min(7, delta * 0.25));
-      rail.style.setProperty('--sway-dir', `${dir.toFixed(1)}deg`);
-      rail.classList.add('is-swaying');
-      clearTimeout(swayTimer);
-      swayTimer = setTimeout(() => rail.classList.remove('is-swaying'), 780);
+      angVel += Math.max(-3.6, Math.min(3.6, -delta * 0.12));
+      rail.classList.add('is-physics');
+      updateSpotlight();
+      if (!rafId) rafId = requestAnimationFrame(tickPhysics);
     }, { passive: true });
+
+    requestAnimationFrame(updateSpotlight);
   }
 
   // Pull-out drawer toggle
@@ -329,18 +391,23 @@ export function openItemDetailModal(item, ctx) {
     render(bodyEl, close) {
       const draw = () => {
         bodyEl.innerHTML = `
-          <div class="velvet-preview">
-            <img src="${esc(item.image)}" alt="${esc(item.name)}">
+          <div class="boutique-showcase" id="boutiqueShowcase" role="button" tabindex="0" aria-label="Twirl preview">
+            <span class="showcase-halo" aria-hidden="true"></span>
+            <svg class="sc-spark sc-spark-1" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-sparkle"/></svg>
+            <svg class="sc-spark sc-spark-2" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-sparkle"/></svg>
+            <svg class="sc-spark sc-spark-3" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-sparkle"/></svg>
+            <img class="showcase-garment" src="${esc(item.image)}" alt="${esc(item.name)}">
+            <span class="showcase-pedestal" aria-hidden="true"></span>
           </div>
           <div class="detail-meta-row">
             <span class="tag-pill">${esc(item.category)}</span>
             ${(item.colors || []).map((c) => `<span class="tag-pill">${esc(c)}</span>`).join('')}
             ${(item.seasons || []).map((s) => `<span class="tag-pill">${esc(s)}</span>`).join('')}
             ${(item.vibes || []).map((v) => `<span class="tag-pill">${esc(v)}</span>`).join('')}
-            ${item.isSample ? '<span class="tag-pill" style="background:#FFF6E6;">sample</span>' : ''}
+            ${item.isSample ? '<span class="tag-pill" style="background:var(--rose-soft);color:var(--rose);">sample</span>' : ''}
           </div>
-          ${item.notes ? `<p style="margin:0 0 10px;font-size:13px;color:var(--berry-soft);font-style:italic;">“${esc(item.notes)}”</p>` : ''}
-          <p style="margin:0;font-size:11.5px;color:var(--berry-muted);">
+          ${item.notes ? `<p style="margin:0 0 10px;font-size:13px;color:var(--ink-2);font-style:italic;">“${esc(item.notes)}”</p>` : ''}
+          <p style="margin:0;font-size:11.5px;color:var(--ink-3);">
             Worn ${item.wearCount || 0} time${(item.wearCount || 0) === 1 ? '' : 's'}${item.lastWorn ? ` · Last worn ${esc(item.lastWorn)}` : ''}
           </p>
 
@@ -350,7 +417,7 @@ export function openItemDetailModal(item, ctx) {
           </button>
           <div class="detail-actions">
             <button class="btn-secondary" id="detailFavBtn" type="button">
-              <svg viewBox="0 0 24 24"><use href="#${item.favorite ? 'icon-heart-fill' : 'icon-heart'}"/></svg>
+              <svg id="detailFavIcon" viewBox="0 0 24 24"><use href="#${item.favorite ? 'icon-heart-fill' : 'icon-heart'}"/></svg>
               ${item.favorite ? 'Favorited' : 'Favorite'}
             </button>
             <button class="btn-secondary" id="detailEditBtn" type="button">Edit Details</button>
@@ -361,10 +428,19 @@ export function openItemDetailModal(item, ctx) {
                   <button class="btn-danger" id="detailConfirmDelBtn" type="button">Yes, remove piece</button>
                   <button class="btn-ghost" id="detailCancelDelBtn" type="button">Keep</button>
                 </div>`
-              : `<button class="btn-ghost" id="detailDelBtn" type="button" style="color:var(--berry-muted);font-size:12px;">Remove from closet</button>`
+              : `<button class="btn-ghost" id="detailDelBtn" type="button" style="color:var(--ink-3);font-size:12px;">Remove from closet</button>`
             }
           </div>
         `;
+
+        const showcaseEl = bodyEl.querySelector('#boutiqueShowcase');
+        showcaseEl?.addEventListener('click', () => {
+          showcaseEl.classList.remove('is-twirling');
+          void showcaseEl.offsetWidth;
+          showcaseEl.classList.add('is-twirling');
+          ctx.burstSparkles();
+          setTimeout(() => showcaseEl.classList.remove('is-twirling'), 580);
+        });
 
         bodyEl.querySelector('#detailOutfitBtn').addEventListener('click', () => {
           close();
@@ -373,7 +449,11 @@ export function openItemDetailModal(item, ctx) {
         bodyEl.querySelector('#detailFavBtn').addEventListener('click', async () => {
           item.favorite = !item.favorite;
           await ctx.saveClosetItem(item);
+          if (item.favorite) ctx.burstSparkles();
           draw();
+          if (item.favorite) {
+            bodyEl.querySelector('#detailFavIcon')?.classList.add('heart-pop');
+          }
         });
         bodyEl.querySelector('#detailEditBtn').addEventListener('click', () => {
           close();

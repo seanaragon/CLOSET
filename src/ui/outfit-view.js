@@ -527,8 +527,8 @@ export function renderOutfitView(container, ctx) {
       <div class="outfit-stage-wrap" id="outfitStageWrap" role="button" tabindex="0" aria-label="View full outfit">
         <div class="outfit-stage">
           ${activeItems.length
-            ? activeItems.map((it) => `
-                <div class="stage-piece-float">
+            ? activeItems.map((it, idx) => `
+                <div class="stage-piece-float" style="--stagger:${idx};">
                   <img src="${esc(it.image)}" alt="${esc(it.name)}">
                 </div>
               `).join('')
@@ -698,6 +698,7 @@ export function renderOutfitView(container, ctx) {
       if (chosenTop?.category === 'dresses') project.rackSelection.bottom = null;
       project.initialized = true;
       ctx.saveOutfitProjects();
+      ctx.burstSparkles();
       renderOutfitView(container, ctx);
     });
 
