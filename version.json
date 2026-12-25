@@ -1,9 +1,9 @@
 {
-  "version": "1.8.0",
-  "title": "Strawberry Edition",
+  "version": "1.8.1",
+  "title": "Strawberry Logo",
   "date": "2026-12-25",
   "notes": [
-    "Renamed to Strawberry Abuya's Closet across the header, entrance, and share cards",
-    "New glossy strawberry app logo & Home Screen icon"
+    "Removed the 'Strawberry' word while keeping the glossy strawberry logo & app icon",
+    "Added icon cache-busting so phones pick up the new strawberry Home Screen icon"
   ]
 }

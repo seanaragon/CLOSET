@@ -235,7 +235,7 @@ export async function exportBackup() {
     getAllOOTD()
   ]);
   return {
-    app: "Strawberry Abuya's Closet",
+    app: "Abuya's Closet",
     backupVersion: 1,
     exportedAt: new Date().toISOString(),
     items,
@@ -246,7 +246,7 @@ export async function exportBackup() {
 
 export async function importBackup(data, mode = 'merge') {
   if (!data || typeof data !== 'object' || !Array.isArray(data.items)) {
-    throw new Error('This file does not look like a valid Strawberry Abuya\'s Closet backup.');
+    throw new Error('This file does not look like a valid Abuya\'s Closet backup.');
   }
   const db = await openDB();
   const tx = db.transaction([STORE_ITEMS, STORE_OUTFITS, STORE_OOTD], 'readwrite');

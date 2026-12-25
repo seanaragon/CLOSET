@@ -1,4 +1,4 @@
-# Strawberry Abuya's Closet
+# Abuya's Closet
 
 A modern, minimalist, soft-coquette animated wardrobe & outfit stylist built as an iOS Progressive Web App (PWA) for GitHub Pages.
 

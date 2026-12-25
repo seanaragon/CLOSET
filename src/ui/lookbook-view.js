@@ -489,7 +489,7 @@ export function openSettingsModal(ctx) {
 
           <div class="settings-card">
             <h3>App Version &amp; Updates</h3>
-            <p class="settings-note">Running <strong>v${esc(ctx.appVersion)}</strong> · Strawberry Abuya's Closet.<br>Whenever a new version is pushed to GitHub, a pop-up invites you to update safely.</p>
+            <p class="settings-note">Running <strong>v${esc(ctx.appVersion)}</strong> · Abuya's Closet.<br>Whenever a new version is pushed to GitHub, a pop-up invites you to update safely.</p>
             <div class="settings-btn-row">
               <button class="btn-primary btn-sm" id="checkUpdateBtn" type="button">Check for Updates</button>
             </div>
