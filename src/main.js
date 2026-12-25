@@ -34,7 +34,7 @@ import { renderClosetView } from './ui/closet-view.js';
 import { openLookViewerModal, openSettingsModal, renderLookbookView } from './ui/lookbook-view.js';
 import { renderOutfitView } from './ui/outfit-view.js';
 
-const APP_VERSION = '1.14.3';
+const APP_VERSION = '1.14.4';
 const INSTALL_DISMISSED_KEY = 'abuyas_closet_install_dismissed';
 const PROJECTS_STORAGE_KEY = 'abuyas_closet_outfit_projects';
 applyTheme();
@@ -124,7 +124,6 @@ const modalRoot = document.getElementById('modalRoot');
 const armoireOverlay = document.getElementById('armoireOverlay');
 const sparkleLayer = document.getElementById('sparkleLayer');
 const toastWrap = document.getElementById('toastWrap');
-const itemCountLabel = document.getElementById('itemCountLabel');
 
 const updateOverlay = document.getElementById('updateOverlay');
 const updateVersionPill = document.getElementById('updateVersionPill');
@@ -198,13 +197,6 @@ function openModal({ title, render }) {
 }
 
 function updateHeaderMeta() {
-  const n = state.items.length;
-  const pageLabels = {
-    closet: n ? `${n} piece${n === 1 ? '' : 's'}` : 'Wardrobe',
-    outfit: `${state.outfitProjects.length} project${state.outfitProjects.length === 1 ? '' : 's'}`,
-    lookbook: `${state.outfits.length} saved look${state.outfits.length === 1 ? '' : 's'}`
-  };
-  itemCountLabel.textContent = pageLabels[state.tab] || 'Wardrobe';
   searchToggleBtn.classList.toggle('active', state.tab === 'closet' && (state.showSearch || !!state.closetSearch || state.favOnly));
 }
 

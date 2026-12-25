@@ -1,10 +1,8 @@
 {
-  "version": "1.14.3",
-  "title": "Packing Picker Search & Sort",
+  "version": "1.14.4",
+  "title": "Header Polish",
   "date": "2026-12-25",
   "notes": [
-    "Trip Packing piece picker now groups clothes by type (Tops, Jackets, Dresses, Pants, Skirts, Shoes, Accessories)",
-    "Added category filter chips and a Search button inside New/Edit Trip",
-    "Packing checklists stay neatly ordered by clothing type"
+    "Removed the subtitle text below Abuya's Closet in the header for a cleaner top bar"
   ]
 }
