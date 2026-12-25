@@ -1,10 +1,9 @@
 {
-  "version": "1.15.0",
-  "title": "Boutique Motion & Showcase",
-  "date": "2026-12-25",
+  "version": "1.15.1",
+  "title": "Add Piece Drawer Fix",
+  "date": "2026-12-26",
   "notes": [
-    "Replaced the PNG checkerboard on item views with a soft silk Boutique Showcase backdrop (tap to twirl with sparkles!)",
-    "New spring-pendulum hanging rack physics with center-spotlight focus and moving champagne rod glint",
-    "Playful spring animations across modals, cards, outfit stage, tabs, favorite heart, and shuffle"
+    "Fixed More details closing when tapping Colors, Seasons, or Vibes while adding a new piece",
+    "Preserves scroll position while editing piece details"
   ]
 }

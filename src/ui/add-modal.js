@@ -62,6 +62,7 @@ export function openAddModal(ctx, existingItem = null) {
   let tolerance = 38;
   let processing = false;
   let autoTagBusy = false;
+  let detailsOpen = isEdit;
 
   let name = existingItem?.name || '';
   let category = existingItem?.category || 'tops';
@@ -104,6 +105,9 @@ export function openAddModal(ctx, existingItem = null) {
       };
 
       const draw = () => {
+        const prevScroll = bodyEl.scrollTop;
+        const existingDrawer = bodyEl.querySelector('#moreDetailsDrawer');
+        if (existingDrawer) detailsOpen = existingDrawer.open;
         const hasKey = !!getGeminiKey();
         bodyEl.innerHTML = `
           ${!isEdit ? `
@@ -231,7 +235,7 @@ export function openAddModal(ctx, existingItem = null) {
             </div>
           </div>
 
-          <details class="details-drawer" ${isEdit ? 'open' : ''}>
+          <details class="details-drawer" id="moreDetailsDrawer" ${detailsOpen ? 'open' : ''}>
             <summary>
               <span>More details <span style="font-weight:400;color:var(--ink-tertiary);">(auto-filled)</span></span>
               <span class="details-summary-right">
@@ -420,11 +424,17 @@ export function openAddModal(ctx, existingItem = null) {
         bodyEl.querySelector('#itemNameInput')?.addEventListener('input', (e) => { name = e.target.value; });
         bodyEl.querySelector('#itemNotesInput')?.addEventListener('input', (e) => { notes = e.target.value; });
 
+        const drawerEl = bodyEl.querySelector('#moreDetailsDrawer');
+        drawerEl?.addEventListener('toggle', () => {
+          detailsOpen = drawerEl.open;
+        });
+
         bodyEl.querySelectorAll('[data-cat]').forEach((btn) => {
           btn.addEventListener('click', () => { category = btn.dataset.cat; draw(); });
         });
         bodyEl.querySelectorAll('[data-color]').forEach((btn) => {
           btn.addEventListener('click', () => {
+            detailsOpen = true;
             const c = btn.dataset.color;
             if (colors.has(c)) colors.delete(c);
             else colors.add(c);
@@ -433,6 +443,7 @@ export function openAddModal(ctx, existingItem = null) {
         });
         bodyEl.querySelectorAll('[data-season]').forEach((btn) => {
           btn.addEventListener('click', () => {
+            detailsOpen = true;
             const s = btn.dataset.season;
             if (seasons.has(s)) seasons.delete(s);
             else seasons.add(s);
@@ -441,6 +452,7 @@ export function openAddModal(ctx, existingItem = null) {
         });
         bodyEl.querySelectorAll('[data-vibe]').forEach((btn) => {
           btn.addEventListener('click', () => {
+            detailsOpen = true;
             const v = btn.dataset.vibe;
             if (vibes.has(v)) vibes.delete(v);
             else vibes.add(v);
@@ -474,6 +486,8 @@ export function openAddModal(ctx, existingItem = null) {
           ctx.burstSparkles();
           close();
         });
+
+        bodyEl.scrollTop = prevScroll;
       };
 
       draw();

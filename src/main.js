@@ -34,7 +34,7 @@ import { renderClosetView } from './ui/closet-view.js';
 import { openLookViewerModal, openSettingsModal, renderLookbookView } from './ui/lookbook-view.js';
 import { renderOutfitView } from './ui/outfit-view.js';
 
-const APP_VERSION = '1.15.0';
+const APP_VERSION = '1.15.1';
 const INSTALL_DISMISSED_KEY = 'abuyas_closet_install_dismissed';
 const PROJECTS_STORAGE_KEY = 'abuyas_closet_outfit_projects';
 applyTheme();
