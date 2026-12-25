@@ -137,29 +137,61 @@ export async function getAllOOTD() {
 }
 
 export async function logOOTD({ date, outfitId, outfitName, itemIds = [] }) {
+  return saveDiaryEntry({ date, outfitId, outfitName, itemIds });
+}
+
+export async function saveDiaryEntry(entry = {}) {
   const db = await openDB();
-  const entryDate = date || new Date().toISOString().slice(0, 10);
+  const entryDate = entry.date || getLocalDateKey();
+  const id = `ootd_${entryDate}`;
+  const tx = db.transaction([STORE_OOTD, STORE_ITEMS], 'readwrite');
+  const ootdStore = tx.objectStore(STORE_OOTD);
+  const existing = await reqPromise(ootdStore.get(id));
+
+  const prevIds = new Set(existing?.itemIds || []);
+  const nextIds = Array.isArray(entry.itemIds) ? entry.itemIds : (existing?.itemIds || []);
+
   const record = {
-    id: `ootd_${entryDate}`,
+    id,
     date: entryDate,
-    outfitId: outfitId || null,
-    outfitName: outfitName || 'Daily Look',
-    itemIds,
+    outfitId: entry.outfitId !== undefined ? entry.outfitId : (existing?.outfitId || null),
+    outfitName: entry.outfitName !== undefined ? entry.outfitName : (existing?.outfitName || ''),
+    itemIds: nextIds,
+    photo: entry.photo !== undefined ? entry.photo : (existing?.photo || null),
+    mood: entry.mood !== undefined ? entry.mood : (existing?.mood || ''),
+    note: entry.note !== undefined ? entry.note : (existing?.note || ''),
     loggedAt: Date.now()
   };
-  const tx = db.transaction([STORE_OOTD, STORE_ITEMS], 'readwrite');
-  tx.objectStore(STORE_OOTD).put(record);
+
+  ootdStore.put(record);
+
+  // Only increment wearCount for newly added items on this date (never double-count on edits)
   const itemStore = tx.objectStore(STORE_ITEMS);
-  for (const itemId of itemIds) {
-    const existing = await reqPromise(itemStore.get(itemId));
-    if (existing) {
-      existing.wearCount = (existing.wearCount || 0) + 1;
-      existing.lastWorn = entryDate;
-      itemStore.put(existing);
+  for (const itemId of nextIds) {
+    if (prevIds.has(itemId)) continue;
+    const item = await reqPromise(itemStore.get(itemId));
+    if (item) {
+      item.wearCount = (item.wearCount || 0) + 1;
+      item.lastWorn = entryDate;
+      itemStore.put(item);
     }
   }
   await txDone(tx);
   return record;
+}
+
+export async function deleteDiaryEntry(dateStr) {
+  const db = await openDB();
+  const tx = db.transaction(STORE_OOTD, 'readwrite');
+  tx.objectStore(STORE_OOTD).delete(`ootd_${dateStr}`);
+  await txDone(tx);
+}
+
+export function getLocalDateKey(d = new Date()) {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
 }
 
 // Sample Starter Wardrobe

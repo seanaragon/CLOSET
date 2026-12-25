@@ -1,8 +1,10 @@
 {
-  "version": "1.6.1",
-  "title": "Look View Fix",
+  "version": "1.7.0",
+  "title": "OOTD Calendar & Diary",
   "date": "2026-12-25",
   "notes": [
-    "Fixed full-size rendering for SVG flat-lays inside the Outfit View stage"
+    "New monthly OOTD Calendar & Photo Diary inside Looks",
+    "Take a photo with your camera or choose from Photos and attach your outfit",
+    "Track daily moods, notes, and see photo thumbnails right on each calendar day"
   ]
 }

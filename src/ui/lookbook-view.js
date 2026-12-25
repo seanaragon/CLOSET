@@ -1,9 +1,10 @@
 // Lookbook Gallery (with OOTD Log), Full Outfit Lookbook Viewer & Settings Sheet (Theme Customizer, Gemini Key, Backup, Update Check)
 
-import { exportBackup, getPrefs, importBackup, setPrefs } from '../db.js';
+import { deleteDiaryEntry, exportBackup, getLocalDateKey, getPrefs, importBackup, saveDiaryEntry, setPrefs } from '../db.js';
 import { getGeminiKey, getGeminiModels, setGeminiKey, setGeminiModels, testGeminiKey } from '../gemini.js';
 import { exportOutfitCard } from '../share-card.js';
 import { getTheme, saveTheme, THEME_PRESETS } from '../theme.js';
+import { openDiaryEntryModal, renderCalendarView } from './calendar-view.js';
 import { openItemDetailModal } from './closet-view.js';
 
 function esc(str = '') {
@@ -14,6 +15,8 @@ function esc(str = '') {
 
 export function renderLookbookView(container, ctx) {
   const { state } = ctx;
+  if (!state.looksSubTab) state.looksSubTab = 'looks';
+
   const itemsById = new Map((state.items || []).map((i) => [i.id, i]));
   const outfits = state.outfits || [];
   const ootd = state.ootd || [];
@@ -21,19 +24,40 @@ export function renderLookbookView(container, ctx) {
   const filtered = filterOcc === 'all' ? outfits : outfits.filter((o) => o.occasion === filterOcc);
 
   container.innerHTML = `
+    <div class="seg-tabs" style="margin-bottom:12px;">
+      <button class="seg-tab ${state.looksSubTab === 'looks' ? 'active' : ''}" data-looks-sub="looks" type="button">Looks</button>
+      <button class="seg-tab ${state.looksSubTab === 'calendar' ? 'active' : ''}" data-looks-sub="calendar" type="button">Calendar</button>
+    </div>
+    <div id="looksSubContainer"></div>
+  `;
+
+  container.querySelectorAll('[data-looks-sub]').forEach((b) => {
+    b.addEventListener('click', () => {
+      state.looksSubTab = b.dataset.looksSub;
+      renderLookbookView(container, ctx);
+    });
+  });
+
+  const subEl = container.querySelector('#looksSubContainer');
+  if (state.looksSubTab === 'calendar') {
+    renderCalendarView(subEl, ctx);
+    return;
+  }
+
+  subEl.innerHTML = `
     <div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:4px;">
       <h2 class="section-heading">My Lookbook</h2>
       <span style="font-size:11.5px;color:var(--ink-3);">${outfits.length} saved</span>
     </div>
 
     ${ootd.length ? `
-      <div class="field-label" style="margin-top:6px;">Recent OOTD Log</div>
+      <div class="field-label" style="margin-top:6px;">Recent Diary</div>
       <div class="ootd-strip">
         ${ootd.slice(0, 7).map((entry) => `
-          <div class="ootd-chip">
+          <button class="ootd-chip" data-jump-date="${esc(entry.date)}" type="button" style="text-align:left;">
             <strong>${esc(entry.date)}</strong>
-            <span>${esc(entry.outfitName)}</span>
-          </div>
+            <span>${esc(entry.outfitName || entry.mood || 'Entry')}</span>
+          </button>
         `).join('')}
       </div>
     ` : ''}
@@ -81,21 +105,33 @@ export function renderLookbookView(container, ctx) {
     }
   `;
 
-  container.querySelectorAll('[data-lfilter]').forEach((b) => {
+  subEl.querySelectorAll('[data-jump-date]').forEach((b) => {
+    b.addEventListener('click', () => {
+      const dateStr = b.dataset.jumpDate;
+      const [y, m] = dateStr.split('-').map((n) => parseInt(n, 10));
+      state.calYear = y;
+      state.calMonth = m - 1;
+      state.calSelectedDate = dateStr;
+      state.looksSubTab = 'calendar';
+      renderLookbookView(container, ctx);
+    });
+  });
+
+  subEl.querySelectorAll('[data-lfilter]').forEach((b) => {
     b.addEventListener('click', () => {
       state.lookFilter = b.dataset.lfilter;
       renderLookbookView(container, ctx);
     });
   });
 
-  container.querySelectorAll('[data-view-look]').forEach((b) => {
+  subEl.querySelectorAll('[data-view-look]').forEach((b) => {
     b.addEventListener('click', () => {
       const look = outfits.find((o) => o.id === b.dataset.viewLook);
       if (look) openLookViewerModal(look, ctx);
     });
   });
 
-  container.querySelectorAll('[data-wore]').forEach((b) => {
+  subEl.querySelectorAll('[data-wore]').forEach((b) => {
     b.addEventListener('click', async () => {
       const look = outfits.find((o) => o.id === b.dataset.wore);
       if (!look) return;
@@ -104,7 +140,7 @@ export function renderLookbookView(container, ctx) {
     });
   });
 
-  container.querySelectorAll('[data-share-look]').forEach((b) => {
+  subEl.querySelectorAll('[data-share-look]').forEach((b) => {
     b.addEventListener('click', async () => {
       const look = outfits.find((o) => o.id === b.dataset.shareLook);
       if (!look) return;
@@ -119,7 +155,7 @@ export function renderLookbookView(container, ctx) {
     });
   });
 
-  container.querySelectorAll('[data-open-look]').forEach((b) => {
+  subEl.querySelectorAll('[data-open-look]').forEach((b) => {
     b.addEventListener('click', () => {
       const look = outfits.find((o) => o.id === b.dataset.openLook);
       if (!look) return;
@@ -127,7 +163,7 @@ export function renderLookbookView(container, ctx) {
     });
   });
 
-  container.querySelectorAll('[data-del-look]').forEach((b) => {
+  subEl.querySelectorAll('[data-del-look]').forEach((b) => {
     b.addEventListener('click', async () => {
       const look = outfits.find((o) => o.id === b.dataset.delLook);
       if (!look) return;
@@ -248,7 +284,13 @@ export function openLookViewerModal(look, ctx, { previewOnly = false, onRequestS
                 </button>
                 <button class="btn-primary" id="viewerSaveBtn" type="button">Save Look</button>
               </div>`
-            : `<button class="btn-primary btn-full" id="viewerWoreBtn" type="button" style="margin-bottom:8px;">Wore Today</button>
+            : `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+                <button class="btn-primary" id="viewerWoreBtn" type="button">Wore Today</button>
+                <button class="btn-secondary" id="viewerDiaryBtn" type="button">
+                  <svg viewBox="0 0 24 24"><use href="#icon-camera"/></svg>
+                  Log in Diary
+                </button>
+              </div>
               <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
                 <button class="btn-secondary" id="viewerShareBtn" type="button">
                   <svg viewBox="0 0 24 24"><use href="#icon-share"/></svg>
@@ -296,6 +338,15 @@ export function openLookViewerModal(look, ctx, { previewOnly = false, onRequestS
           await ctx.logLookToday(look);
           ctx.burstSparkles();
           close();
+        });
+
+        bodyEl.querySelector('#viewerDiaryBtn')?.addEventListener('click', () => {
+          close();
+          openDiaryEntryModal(getLocalDateKey(), ctx, {
+            outfitId: look.id,
+            outfitName: look.name,
+            itemIds: look.itemIds || []
+          });
         });
 
         bodyEl.querySelector('#viewerEditBtn')?.addEventListener('click', () => {

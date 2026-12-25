@@ -1,25 +1,29 @@
 import {
   clearAllLaundry,
   clearSampleItems,
+  deleteDiaryEntry,
   deleteItem,
   deleteOutfit,
   getAllItems,
   getAllOOTD,
   getAllOutfits,
+  getLocalDateKey,
   getPrefs,
   loadSampleItems,
   logOOTD,
+  saveDiaryEntry,
   saveItem,
   saveOutfit
 } from './db.js';
 import { applyTheme } from './theme.js';
 import { openAddModal } from './ui/add-modal.js';
+import { openDiaryEntryModal } from './ui/calendar-view.js';
 import { renderClosetView } from './ui/closet-view.js';
 import { openLookViewerModal, openSettingsModal, renderLookbookView } from './ui/lookbook-view.js';
 import { renderOutfitView } from './ui/outfit-view.js';
 import { renderStylistView } from './ui/stylist-view.js';
 
-const APP_VERSION = '1.6.1';
+const APP_VERSION = '1.7.0';
 applyTheme();
 const TAB_ORDER = ['closet', 'outfit', 'stylist', 'lookbook'];
 
@@ -45,7 +49,11 @@ const state = {
   stylistAnchorId: null,
   geminiRecs: null,
   geminiBusy: false,
-  lookFilter: 'all'
+  lookFilter: 'all',
+  looksSubTab: 'looks',
+  calYear: new Date().getFullYear(),
+  calMonth: new Date().getMonth(),
+  calSelectedDate: getLocalDateKey()
 };
 
 const pagesPager = document.getElementById('pagesPager');
@@ -207,6 +215,7 @@ const ctx = {
   openAddModal: (item = null) => openAddModal(ctx, item),
   openSettings: () => openSettingsModal(ctx),
   openLookViewer: (look, opts = {}) => openLookViewerModal(look, ctx, opts),
+  openDiary: (dateStr, prefill = null) => openDiaryEntryModal(dateStr, ctx, prefill),
   async saveClosetItem(item) {
     await saveItem(item);
     await refreshData();
@@ -252,9 +261,21 @@ const ctx = {
     toast('Removed look');
   },
   async logLookToday(look) {
-    await logOOTD({ outfitId: look.id, outfitName: look.name, itemIds: look.itemIds || [] });
+    await logOOTD({ date: getLocalDateKey(), outfitId: look.id, outfitName: look.name, itemIds: look.itemIds || [] });
     await refreshData();
     toast(`Logged "${look.name}" for today`);
+  },
+  async saveDiary(entry) {
+    const saved = await saveDiaryEntry(entry);
+    state.calSelectedDate = saved.date;
+    await refreshData();
+    toast('Diary entry saved');
+    return saved;
+  },
+  async removeDiary(dateStr) {
+    await deleteDiaryEntry(dateStr);
+    await refreshData();
+    toast('Diary entry removed');
   },
   styleThisPiece(itemId) {
     state.stylistAnchorId = itemId;

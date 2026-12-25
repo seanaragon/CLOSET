@@ -1,4 +1,4 @@
-const CACHE = 'abuyas-closet-1.6.1';
+const CACHE = 'abuyas-closet-1.7.0';
 const CORE = [
   './',
   'index.html',
@@ -20,7 +20,8 @@ const CORE = [
   'src/ui/add-modal.js',
   'src/ui/outfit-view.js',
   'src/ui/stylist-view.js',
-  'src/ui/lookbook-view.js'
+  'src/ui/lookbook-view.js',
+  'src/ui/calendar-view.js'
 ];
 
 self.addEventListener('install', (event) => {
