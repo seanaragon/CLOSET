@@ -1,10 +1,11 @@
 {
-  "version": "1.12.0",
-  "title": "Backup Reminders",
+  "version": "1.13.0",
+  "title": "Outfit Projects & Generator",
   "date": "2026-12-25",
   "notes": [
-    "Automatic per-device backup reminder every 7 days when you have saved changes",
-    "Customize reminder timing in Settings (3, 7, 14 days, or Off) and see your last backup",
-    "iPhone Share Sheet support for easy Save to Files / iCloud Drive backups"
+    "Simplified into 3 tabs (Closet, Outfits, Looks) — removed laundry and separate Stylist tab",
+    "Outfit Projects: create multiple outfit drafts (+ New), switch, delete, or Clear anytime",
+    "Tap any category row (like Shoes) to view and pick from all pieces in that category",
+    "New Help Me Generate Q&A asks weather, occasion, color palette, and style to build matching outfits"
   ]
 }

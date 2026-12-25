@@ -236,7 +236,7 @@ svg use { pointer-events: none; }
   flex: 1;
   min-width: 0;
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   padding: 5px;
   border-radius: 999px;
   background: var(--dock-bg);
@@ -251,7 +251,7 @@ svg use { pointer-events: none; }
   top: 5px;
   bottom: 5px;
   left: 5px;
-  width: calc((100% - 10px) / 4);
+  width: calc((100% - 10px) / 3);
   border-radius: 999px;
   background: var(--dock-slider-bg);
   box-shadow:
@@ -1446,42 +1446,8 @@ svg use { pointer-events: none; }
 .status-note.is-error { background: rgba(184, 66, 102, 0.08); color: var(--danger); }
 
 /* ==========================================================================
-   v1.4.0 Utilities: Laundry, Batch Upload & Live Weather Pill
+   v1.4.0 Utilities: Batch Upload & Live Weather Pill
    ========================================================================== */
-.is-in-laundry {
-  opacity: 0.48;
-  filter: grayscale(0.32);
-}
-
-.wash-pill {
-  position: absolute;
-  top: 10px;
-  left: 10px;
-  z-index: 3;
-  padding: 2px 8px;
-  border-radius: 999px;
-  font-size: 9.5px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: #FFFFFF;
-  background: rgba(29, 22, 26, 0.72);
-}
-
-.laundry-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 8px 10px 8px 14px;
-  border-radius: 999px;
-  background: var(--bg-soft);
-  margin-bottom: 10px;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--ink-2);
-}
-
 .batch-bar {
   display: flex;
   align-items: center;
@@ -2297,3 +2263,152 @@ svg use { pointer-events: none; }
   gap: 6px;
   margin: 6px 0 12px;
 }
+
+/* ==========================================================================
+   v1.13.0 Outfit Projects, Category Picker & Guided Generator
+   ========================================================================== */
+.project-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 2px 0 10px;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+.project-bar::-webkit-scrollbar { display: none; }
+
+.project-pill {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink-2);
+  background: var(--bg-soft);
+  border: 1px solid var(--hairline);
+  transition: all 0.16s var(--ease);
+}
+
+.project-pill.active {
+  color: var(--bg);
+  background: var(--ink);
+  border-color: var(--ink);
+}
+
+.project-pill-count {
+  font-size: 11px;
+  font-weight: 500;
+  opacity: 0.72;
+}
+
+.project-pill-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  margin-right: -4px;
+  border-radius: 50%;
+  font-size: 10px;
+  line-height: 1;
+  background: rgba(255, 255, 255, 0.22);
+  color: inherit;
+}
+
+.project-add-btn {
+  flex-shrink: 0;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--rose);
+  background: var(--rose-soft);
+}
+
+.outfit-primary-row {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.outfit-gen-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 14px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--rose);
+  background: var(--rose-soft);
+  border: 1px solid color-mix(in srgb, var(--rose) 22%, transparent);
+  transition: transform 0.15s var(--ease);
+}
+.outfit-gen-btn:active { transform: scale(0.96); }
+.outfit-gen-btn svg { width: 14px; height: 14px; flex-shrink: 0; }
+
+.outfit-utility-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.rack-pick-btn {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 6px;
+  border-radius: 14px;
+  text-align: left;
+  transition: background 0.15s ease;
+}
+.rack-pick-btn:active { background: var(--surface-muted); }
+
+.rack-chevron {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  color: var(--ink-3);
+}
+
+.picker-card.is-picked {
+  outline: 2px solid var(--rose);
+  outline-offset: -2px;
+  background: var(--rose-soft);
+}
+
+.gen-question-block {
+  margin-bottom: 14px;
+}
+
+.gen-q-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.palette-dots {
+  display: inline-flex;
+  align-items: center;
+  margin-right: 5px;
+}
+
+.palette-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 1px solid rgba(29, 22, 26, 0.16);
+  margin-left: -3px;
+}
+.palette-dot:first-child { margin-left: 0; }

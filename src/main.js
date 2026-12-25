@@ -1,5 +1,4 @@
 import {
-  clearAllLaundry,
   clearSampleItems,
   deleteDiaryEntry,
   deleteItem,
@@ -31,12 +30,41 @@ import { openDiaryEntryModal } from './ui/calendar-view.js';
 import { renderClosetView } from './ui/closet-view.js';
 import { openLookViewerModal, openSettingsModal, renderLookbookView } from './ui/lookbook-view.js';
 import { renderOutfitView } from './ui/outfit-view.js';
-import { renderStylistView } from './ui/stylist-view.js';
 
-const APP_VERSION = '1.12.0';
+const APP_VERSION = '1.13.0';
 const INSTALL_DISMISSED_KEY = 'abuyas_closet_install_dismissed';
+const PROJECTS_STORAGE_KEY = 'abuyas_closet_outfit_projects';
 applyTheme();
-const TAB_ORDER = ['closet', 'outfit', 'stylist', 'lookbook'];
+const TAB_ORDER = ['closet', 'outfit', 'lookbook'];
+
+function makeEmptyProject(index = 1, name = null) {
+  return {
+    id: `proj_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`,
+    name: name || `Outfit ${index}`,
+    builderMode: 'rack',
+    rackSelection: { outerwear: null, top: null, bottom: null, shoes: null, accessory: null },
+    rackLocks: {},
+    canvasPieces: [],
+    selectedCanvasUid: null,
+    initialized: false
+  };
+}
+
+function loadSavedProjects() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(PROJECTS_STORAGE_KEY) || 'null');
+    if (Array.isArray(raw?.projects) && raw.projects.length) {
+      return {
+        projects: raw.projects,
+        activeId: raw.projects.some((p) => p.id === raw.activeId) ? raw.activeId : raw.projects[0].id
+      };
+    }
+  } catch {}
+  const first = makeEmptyProject(1, 'Outfit 1');
+  return { projects: [first], activeId: first.id };
+}
+
+const initialProjects = loadSavedProjects();
 
 const state = {
   tab: 'closet',
@@ -52,16 +80,8 @@ const state = {
   closetSearch: '',
   favOnly: false,
   openDrawers: new Set(['pants']),
-  builderMode: 'rack',
-  rackSelection: {},
-  rackLocks: {},
-  canvasPieces: [],
-  selectedCanvasUid: null,
-  stylistVibe: 'any',
-  stylistWeather: 'breezy',
-  stylistAnchorId: null,
-  geminiRecs: null,
-  geminiBusy: false,
+  outfitProjects: initialProjects.projects,
+  activeProjectId: initialProjects.activeId,
   lookFilter: 'all',
   looksSubTab: 'looks',
   calYear: new Date().getFullYear(),
@@ -69,10 +89,30 @@ const state = {
   calSelectedDate: getLocalDateKey()
 };
 
+function saveProjectsState() {
+  try {
+    localStorage.setItem(PROJECTS_STORAGE_KEY, JSON.stringify({
+      projects: state.outfitProjects,
+      activeId: state.activeProjectId
+    }));
+  } catch {}
+}
+
+function getActiveProject() {
+  let p = state.outfitProjects.find((x) => x.id === state.activeProjectId);
+  if (!p) {
+    if (!state.outfitProjects.length) {
+      state.outfitProjects.push(makeEmptyProject(1, 'Outfit 1'));
+    }
+    p = state.outfitProjects[0];
+    state.activeProjectId = p.id;
+  }
+  return p;
+}
+
 const pagesPager = document.getElementById('pagesPager');
 const pageCloset = document.getElementById('page-closet');
 const pageOutfit = document.getElementById('page-outfit');
-const pageStylist = document.getElementById('page-stylist');
 const pageLookbook = document.getElementById('page-lookbook');
 const dockSlider = document.getElementById('dockSlider');
 const searchToggleBtn = document.getElementById('searchToggleBtn');
@@ -158,8 +198,7 @@ function updateHeaderMeta() {
   const n = state.items.length;
   const pageLabels = {
     closet: n ? `${n} piece${n === 1 ? '' : 's'}` : 'Wardrobe',
-    outfit: 'Outfits',
-    stylist: 'Stylist',
+    outfit: `${state.outfitProjects.length} project${state.outfitProjects.length === 1 ? '' : 's'}`,
     lookbook: `${state.outfits.length} saved look${state.outfits.length === 1 ? '' : 's'}`
   };
   itemCountLabel.textContent = pageLabels[state.tab] || 'Wardrobe';
@@ -201,7 +240,6 @@ function renderAllPages() {
   updateHeaderMeta();
   renderClosetView(pageCloset, ctx);
   renderOutfitView(pageOutfit, ctx);
-  renderStylistView(pageStylist, ctx);
   renderLookbookView(pageLookbook, ctx);
 }
 
@@ -234,6 +272,9 @@ const ctx = {
   openInstallGuide: () => openInstallGuide(),
   downloadBackup: () => downloadBackup(),
   openBackupReminder: () => openBackupReminder(),
+  saveOutfitProjects: () => { saveProjectsState(); updateHeaderMeta(); },
+  makeEmptyProject,
+  getActiveProject,
   async saveClosetItem(item) {
     await saveItem(item);
     recordDataChanged();
@@ -245,17 +286,6 @@ const ctx = {
     recordDataChanged();
     await refreshData();
     toast('Removed from closet');
-  },
-  async toggleLaundry(item) {
-    item.inLaundry = !item.inLaundry;
-    await saveItem(item);
-    await refreshData();
-    toast(item.inLaundry ? 'Marked in wash' : 'Marked clean');
-  },
-  async markAllClean() {
-    const n = await clearAllLaundry();
-    await refreshData();
-    toast(n ? `Marked ${n} piece${n === 1 ? '' : 's'} clean` : 'All clean');
   },
   async loadSamples() {
     await loadSampleItems();
@@ -316,33 +346,62 @@ const ctx = {
     await refreshData();
     toast('Trip deleted');
   },
-  styleThisPiece(itemId) {
-    state.stylistAnchorId = itemId;
-    state.geminiRecs = null;
-    renderStylistView(pageStylist, ctx);
-    setActiveTab('stylist');
+  addPieceToOutfit(itemId) {
+    const it = state.items.find((i) => i.id === itemId);
+    if (!it) return;
+    const proj = getActiveProject();
+    proj.initialized = true;
+    if (!proj.rackSelection) proj.rackSelection = { outerwear: null, top: null, bottom: null, shoes: null, accessory: null };
+    if (it.category === 'jackets') proj.rackSelection.outerwear = it.id;
+    else if (it.category === 'dresses') {
+      proj.rackSelection.top = it.id;
+      proj.rackSelection.bottom = null;
+    } else if (it.category === 'tops') proj.rackSelection.top = it.id;
+    else if (['pants', 'shorts', 'skirts'].includes(it.category)) proj.rackSelection.bottom = it.id;
+    else if (it.category === 'shoes') proj.rackSelection.shoes = it.id;
+    else if (it.category === 'accessories') proj.rackSelection.accessory = it.id;
+    proj.builderMode = 'rack';
+    saveProjectsState();
+    renderOutfitView(pageOutfit, ctx);
+    setActiveTab('outfit');
+    toast(`Added to ${proj.name}`);
   },
-  loadItemsIntoBuilder(itemIds, canvasLayout = null) {
+  loadItemsIntoBuilder(itemIds, canvasLayout = null, { createNew = false, name = null } = {}) {
     const byId = new Map(state.items.map((i) => [i.id, i]));
-    state.rackSelection = { outerwear: null, top: null, bottom: null, shoes: null, accessory: null };
-    state.rackLocks = {};
+    let proj;
+    if (createNew) {
+      proj = makeEmptyProject(state.outfitProjects.length + 1, name || `Outfit ${state.outfitProjects.length + 1}`);
+      state.outfitProjects.push(proj);
+      state.activeProjectId = proj.id;
+    } else {
+      proj = getActiveProject();
+      if (name) proj.name = name;
+    }
+    proj.initialized = true;
+    proj.rackSelection = { outerwear: null, top: null, bottom: null, shoes: null, accessory: null };
+    proj.rackLocks = {};
     for (const id of itemIds) {
       const it = byId.get(id);
       if (!it) continue;
-      if (it.category === 'jackets') state.rackSelection.outerwear = it.id;
-      else if (it.category === 'tops' || it.category === 'dresses') state.rackSelection.top = it.id;
-      else if (['pants', 'shorts', 'skirts'].includes(it.category)) state.rackSelection.bottom = it.id;
-      else if (it.category === 'shoes') state.rackSelection.shoes = it.id;
-      else if (it.category === 'accessories') state.rackSelection.accessory = it.id;
+      if (it.category === 'jackets') proj.rackSelection.outerwear = it.id;
+      else if (it.category === 'dresses') {
+        proj.rackSelection.top = it.id;
+        proj.rackSelection.bottom = null;
+      } else if (it.category === 'tops') proj.rackSelection.top = it.id;
+      else if (['pants', 'shorts', 'skirts'].includes(it.category)) proj.rackSelection.bottom = it.id;
+      else if (it.category === 'shoes') proj.rackSelection.shoes = it.id;
+      else if (it.category === 'accessories') proj.rackSelection.accessory = it.id;
     }
     if (canvasLayout && canvasLayout.length) {
-      state.canvasPieces = canvasLayout.map((p) => ({ ...p }));
-      state.selectedCanvasUid = state.canvasPieces[0]?.uid || null;
-      state.builderMode = 'canvas';
+      proj.canvasPieces = canvasLayout.map((p) => ({ ...p }));
+      proj.selectedCanvasUid = proj.canvasPieces[0]?.uid || null;
+      proj.builderMode = 'canvas';
     } else {
-      state.canvasPieces = [];
-      state.builderMode = 'rack';
+      proj.canvasPieces = [];
+      proj.selectedCanvasUid = null;
+      proj.builderMode = 'rack';
     }
+    saveProjectsState();
     renderOutfitView(pageOutfit, ctx);
     setActiveTab('outfit');
   }

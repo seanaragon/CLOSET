@@ -197,7 +197,6 @@ export function renderLookbookView(container, ctx) {
 export function openLookViewerModal(look, ctx, { previewOnly = false, onRequestSave = null } = {}) {
   const byId = new Map((ctx.state.items || []).map((i) => [i.id, i]));
   const lookItems = (look.itemIds || []).map((id) => byId.get(id)).filter(Boolean);
-  const inWashCount = lookItems.filter((i) => i.inLaundry).length;
 
   const jackets = lookItems.filter((i) => i.category === 'jackets');
   const dresses = lookItems.filter((i) => i.category === 'dresses');
@@ -267,7 +266,6 @@ export function openLookViewerModal(look, ctx, { previewOnly = false, onRequestS
             ${look.occasion ? `<span class="tag-pill">${esc(look.occasion)}</span>` : ''}
             <span class="tag-pill">${lookItems.length} piece${lookItems.length === 1 ? '' : 's'}</span>
             <span class="tag-pill">${esc(dateLabel)}</span>
-            ${inWashCount ? `<span class="tag-pill" style="color:var(--danger);">${inWashCount} in wash</span>` : ''}
           </div>
 
           ${lookItems.length ? `

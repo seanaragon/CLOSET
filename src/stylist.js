@@ -21,6 +21,14 @@ const TITLE_PREFIXES = {
   cozy: ['Warm Cashmere', 'Soft Knit', 'Buttercream', 'Plush Evening']
 };
 
+export const COLOR_PALETTES = {
+  any: { key: 'any', label: 'Any Colors', colors: [], dots: ['#F6CEDC', '#F6EAD6', '#84A8D6'] },
+  neutrals: { key: 'neutrals', label: 'Soft Neutrals', colors: ['white', 'cream', 'beige', 'brown', 'gold'], dots: ['#FFFFFF', '#F6EAD6', '#D7C2A5'] },
+  coquette: { key: 'coquette', label: 'Blush & Coquette', colors: ['blush', 'pink', 'cream', 'white', 'red'], dots: ['#F6CEDC', '#E888AA', '#F6EAD6'] },
+  pastel: { key: 'pastel', label: 'Pastel & Airy', colors: ['lavender', 'blue', 'sage', 'white', 'cream'], dots: ['#C6B0DE', '#84A8D6', '#A6C0A4'] },
+  classic: { key: 'classic', label: 'Classic Dark', colors: ['black', 'navy', 'gray', 'white'], dots: ['#262226', '#34446C', '#A2A2A8'] }
+};
+
 function colorHarmonyScore(colorsA = [], colorsB = []) {
   if (!colorsA.length || !colorsB.length) return 6;
   let score = 0;
@@ -37,7 +45,7 @@ function colorHarmonyScore(colorsA = [], colorsB = []) {
   return score;
 }
 
-function itemMatchScore(item, vibe, weather) {
+function itemMatchScore(item, vibe, weather, palette = 'any', preferFresh = false) {
   let s = 10;
   if (vibe && vibe !== 'any') {
     if ((item.vibes || []).includes(vibe)) s += 18;
@@ -47,21 +55,34 @@ function itemMatchScore(item, vibe, weather) {
     const wanted = WEATHER_SEASONS[weather] || [];
     if ((item.seasons || []).some((se) => wanted.includes(se))) s += 12;
   }
+  const pal = COLOR_PALETTES[palette];
+  if (palette && palette !== 'any' && pal?.colors?.length) {
+    if ((item.colors || []).some((c) => pal.colors.includes(c))) s += 14;
+    else s -= 3;
+  }
   // Slightly boost favorites & forgotten gems
   if (item.favorite) s += 4;
-  if ((item.wearCount || 0) === 0) s += 5;
+  if (preferFresh) {
+    if ((item.wearCount || 0) === 0) s += 10;
+    else if ((item.wearCount || 0) === 1) s += 4;
+  } else if ((item.wearCount || 0) === 0) {
+    s += 5;
+  }
   return s;
 }
 
-function buildStylistNote(combo, vibe, weather) {
+function buildStylistNote(combo, vibe, weather, palette = 'any') {
   const colors = Array.from(new Set(combo.flatMap((i) => i.colors || []))).slice(0, 2);
   const colorText = colors.length === 2 ? `${colors[0]} & ${colors[1]}` : colors[0] || 'soft pastel';
   const hasJacket = combo.some((i) => i.category === 'jackets');
   const hasDress = combo.some((i) => i.category === 'dresses');
   const parts = [];
+  const palLabel = palette && palette !== 'any' ? COLOR_PALETTES[palette]?.label : '';
 
   if (hasDress) {
     parts.push(`The dress keeps the silhouette effortlessly romantic in ${colorText} tones.`);
+  } else if (palLabel) {
+    parts.push(`Matches a ${palLabel.toLowerCase()} mood in ${colorText} tones.`);
   } else {
     parts.push(`Balanced ${colorText} harmony ties every piece together softly.`);
   }
@@ -73,8 +94,8 @@ function buildStylistNote(combo, vibe, weather) {
   return parts.join(' ');
 }
 
-export function generateRecommendations(items, { vibe = 'any', weather = 'breezy', anchorId = null, limit = 4 } = {}) {
-  const available = (items || []).filter((i) => !i.inLaundry || i.id === anchorId);
+export function generateRecommendations(items, { vibe = 'any', weather = 'breezy', palette = 'any', silhouette = 'any', preferFresh = false, anchorId = null, limit = 4 } = {}) {
+  const available = items || [];
   if (available.length < 2) return [];
 
   const tops = available.filter((i) => i.category === 'tops');
@@ -96,14 +117,14 @@ export function generateRecommendations(items, { vibe = 'any', weather = 'breezy
 
     let score = 0;
     for (const item of unique) {
-      score += itemMatchScore(item, vibe, weather);
+      score += itemMatchScore(item, vibe, weather, palette, preferFresh);
     }
     for (let i = 0; i < unique.length; i++) {
       for (let j = i + 1; j < unique.length; j++) {
         score += colorHarmonyScore(unique[i].colors, unique[j].colors);
       }
     }
-    const maxPossible = unique.length * 42 + ((unique.length * (unique.length - 1)) / 2) * 12;
+    const maxPossible = unique.length * (palette !== 'any' ? 56 : 42) + ((unique.length * (unique.length - 1)) / 2) * 12;
     const pct = Math.min(99, Math.max(76, Math.round((score / Math.max(1, maxPossible)) * 100) + 18));
     const sig = unique.map((i) => i.id).sort().join('|');
     candidates.push({ items: unique, score, pct, sig });
@@ -116,25 +137,39 @@ export function generateRecommendations(items, { vibe = 'any', weather = 'breezy
   const accPool = accessories.length ? accessories.slice(0, 5) : [null];
   const jackPool = jackets.length ? [null, ...jackets.slice(0, 4)] : [null];
 
-  for (const t of topPool) {
-    for (const b of botPool) {
-      const sh = shoePool[(topPool.indexOf(t) + botPool.indexOf(b)) % shoePool.length];
-      const ac = accPool[(topPool.indexOf(t) + botPool.indexOf(b) + 1) % accPool.length];
-      const jk = needLayer && jackets.length ? jackets[(topPool.indexOf(t)) % jackets.length] : null;
-      pushCandidate([jk, t, b, sh, ac]);
-      if (jackets.length && anchor && anchor.category === 'jackets') {
-        pushCandidate([anchor, t, b, sh, ac]);
+  const addSeparates = () => {
+    for (const t of topPool) {
+      for (const b of botPool) {
+        const sh = shoePool[(topPool.indexOf(t) + botPool.indexOf(b)) % shoePool.length];
+        const ac = accPool[(topPool.indexOf(t) + botPool.indexOf(b) + 1) % accPool.length];
+        const jk = needLayer && jackets.length ? jackets[(topPool.indexOf(t)) % jackets.length] : null;
+        pushCandidate([jk, t, b, sh, ac]);
+        if (jackets.length && anchor && anchor.category === 'jackets') {
+          pushCandidate([anchor, t, b, sh, ac]);
+        }
       }
     }
-  }
+  };
 
-  // Dress combinations
-  for (const d of dresses.slice(0, 6)) {
-    const sh = shoePool[dresses.indexOf(d) % shoePool.length];
-    const ac = accPool[dresses.indexOf(d) % accPool.length];
-    for (const jk of jackPool.slice(0, 2)) {
-      pushCandidate([jk || (needLayer ? jackets[0] : null), d, sh, ac]);
+  const addDresses = () => {
+    for (const d of dresses.slice(0, 6)) {
+      const sh = shoePool[dresses.indexOf(d) % shoePool.length];
+      const ac = accPool[dresses.indexOf(d) % accPool.length];
+      for (const jk of jackPool.slice(0, 2)) {
+        pushCandidate([jk || (needLayer ? jackets[0] : null), d, sh, ac]);
+      }
     }
+  };
+
+  if (silhouette === 'dress') {
+    addDresses();
+    if (!candidates.length) addSeparates();
+  } else if (silhouette === 'separates') {
+    addSeparates();
+    if (!candidates.length) addDresses();
+  } else {
+    addSeparates();
+    addDresses();
   }
 
   // Fallback if user has sparse categories
@@ -159,7 +194,7 @@ export function generateRecommendations(items, { vibe = 'any', weather = 'breezy
       title: `${titlePrefix} Look`,
       items: c.items,
       score: c.pct,
-      note: buildStylistNote(c.items, vibe, weather),
+      note: buildStylistNote(c.items, vibe, weather, palette),
       source: 'built-in'
     });
     if (picked.length >= limit) break;

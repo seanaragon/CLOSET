@@ -23,8 +23,7 @@ function esc(str = '') {
 }
 
 export function buildCapsuleForTrip(items, { days = 3, weather = 'breezy' } = {}) {
-  const clean = (items || []).filter((i) => !i.inLaundry);
-  const pool = clean.length >= 2 ? clean : (items || []);
+  const pool = items || [];
   const wanted = WEATHER_SEASONS[weather] || [];
 
   const scoreItem = (i) => {

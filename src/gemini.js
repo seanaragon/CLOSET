@@ -148,6 +148,8 @@ export async function askGeminiStylist(items, filters = {}, apiKey) {
     'You are a warm, chic coquette fashion stylist for "Abuya\'s Closet".',
     'ONLY use item IDs from the provided closet inventory.',
     `Occasion/vibe: ${filters.vibe || 'any'}. Weather: ${filters.weather || 'any'}.`,
+    filters.palette && filters.palette !== 'any' ? `Color palette preference: ${filters.palette}.` : '',
+    filters.silhouette && filters.silhouette !== 'any' ? `Style preference: ${filters.silhouette === 'dress' ? 'Dress outfit' : 'Top + Bottom separates'}.` : '',
     filters.anchorId ? `Must include item ID: ${filters.anchorId}.` : '',
     'Return strictly valid JSON array of up to 3 outfits in this shape:',
     '[{"title":"short poetic outfit title","itemIds":["id1","id2"],"note":"1 sweet styling sentence"}]',

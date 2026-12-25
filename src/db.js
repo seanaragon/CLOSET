@@ -70,31 +70,12 @@ export async function saveItem(item) {
     updatedAt: Date.now(),
     wearCount: item.wearCount || 0,
     favorite: !!item.favorite,
-    inLaundry: !!item.inLaundry,
     isSample: !!item.isSample
   };
   const tx = db.transaction(STORE_ITEMS, 'readwrite');
   tx.objectStore(STORE_ITEMS).put(record);
   await txDone(tx);
   return record;
-}
-
-export async function clearAllLaundry() {
-  const items = await getAllItems();
-  const db = await openDB();
-  const tx = db.transaction(STORE_ITEMS, 'readwrite');
-  const store = tx.objectStore(STORE_ITEMS);
-  let count = 0;
-  for (const item of items) {
-    if (item.inLaundry) {
-      item.inLaundry = false;
-      item.updatedAt = Date.now();
-      store.put(item);
-      count++;
-    }
-  }
-  await txDone(tx);
-  return count;
 }
 
 export async function deleteItem(id) {
