@@ -26,7 +26,8 @@ import { openLookViewerModal, openSettingsModal, renderLookbookView } from './ui
 import { renderOutfitView } from './ui/outfit-view.js';
 import { renderStylistView } from './ui/stylist-view.js';
 
-const APP_VERSION = '1.10.0';
+const APP_VERSION = '1.11.0';
+const INSTALL_DISMISSED_KEY = 'abuyas_closet_install_dismissed';
 applyTheme();
 const TAB_ORDER = ['closet', 'outfit', 'stylist', 'lookbook'];
 
@@ -223,6 +224,7 @@ const ctx = {
   openSettings: () => openSettingsModal(ctx),
   openLookViewer: (look, opts = {}) => openLookViewerModal(look, ctx, opts),
   openDiary: (dateStr, prefill = null) => openDiaryEntryModal(dateStr, ctx, prefill),
+  openInstallGuide: (forceOs) => openInstallGuide(forceOs),
   async saveClosetItem(item) {
     await saveItem(item);
     await refreshData();
@@ -392,11 +394,128 @@ armoireOverlay.addEventListener('touchend', (e) => {
   doorTouchStartY = null;
 }, { passive: true });
 
+// ==========================================================================
+// Pre-Open "Add to Home Screen" Install Tutorial
+// ==========================================================================
+const installOverlay = document.getElementById('installOverlay');
+const installStepsList = document.getElementById('installStepsList');
+const installNativeBtn = document.getElementById('installNativeBtn');
+const installContinueBtn = document.getElementById('installContinueBtn');
+const installDismissBtn = document.getElementById('installDismissBtn');
+const doorInstallBtn = document.getElementById('doorInstallBtn');
+
+let deferredInstallPrompt = null;
+let currentInstallOs = /Android/i.test(navigator.userAgent || '') ? 'android' : 'ios';
+
+function isStandaloneApp() {
+  return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches)
+    || window.navigator.standalone === true;
+}
+
+function syncInstallNativeBtn() {
+  if (!installNativeBtn) return;
+  installNativeBtn.hidden = !(deferredInstallPrompt && currentInstallOs === 'android');
+}
+
+function renderInstallSteps(os) {
+  currentInstallOs = os === 'android' ? 'android' : 'ios';
+  const steps = currentInstallOs === 'android'
+    ? [
+        {
+          html: 'Open this link in <strong>Chrome</strong>',
+          hint: 'Avoid in-app browsers so installation works'
+        },
+        {
+          html: 'Tap the <strong>⋮ Menu</strong> button at the top-right',
+          hint: 'Or tap Install App Now below if shown'
+        },
+        {
+          html: 'Tap <strong>Install app</strong> or <strong>Add to Home screen</strong>',
+          hint: 'Opens full-screen with the strawberry icon'
+        }
+      ]
+    : [
+        {
+          html: 'Open this link in <strong>Safari</strong>',
+          hint: 'If opened in Messenger or Instagram, tap ⋯ → Open in Safari'
+        },
+        {
+          html: 'Tap the <strong>Share</strong> button <span class="install-inline-icon"><svg viewBox="0 0 24 24"><use href="#icon-share"/></svg></span> at the bottom',
+          hint: 'Square with an upward arrow'
+        },
+        {
+          html: 'Scroll down &amp; tap <strong>Add to Home Screen</strong>, then <strong>Add</strong>',
+          hint: 'The strawberry app icon will appear on your Home Screen'
+        }
+      ];
+
+  installStepsList.innerHTML = steps.map((s, idx) => `
+    <li class="install-step">
+      <span class="install-step-num">${idx + 1}</span>
+      <span class="install-step-text">${s.html}<span class="install-step-hint">${s.hint}</span></span>
+    </li>
+  `).join('');
+
+  installOverlay.querySelectorAll('[data-install-os]').forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.installOs === currentInstallOs);
+  });
+  syncInstallNativeBtn();
+}
+
+function openInstallGuide(forceOs) {
+  const os = forceOs || (/Android/i.test(navigator.userAgent || '') ? 'android' : 'ios');
+  renderInstallSteps(os);
+  installOverlay.hidden = false;
+}
+
+function closeInstallGuide(permanent = false) {
+  if (permanent) {
+    try { localStorage.setItem(INSTALL_DISMISSED_KEY, '1'); } catch {}
+  }
+  installOverlay.hidden = true;
+}
+
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredInstallPrompt = e;
+  syncInstallNativeBtn();
+});
+
+window.addEventListener('appinstalled', () => {
+  deferredInstallPrompt = null;
+  syncInstallNativeBtn();
+  closeInstallGuide(true);
+  toast('Installed on your Home Screen!');
+});
+
+installOverlay.querySelectorAll('[data-install-os]').forEach((btn) => {
+  btn.addEventListener('click', () => renderInstallSteps(btn.dataset.installOs));
+});
+
+installNativeBtn.addEventListener('click', async () => {
+  if (!deferredInstallPrompt) return;
+  try {
+    deferredInstallPrompt.prompt();
+    const res = await deferredInstallPrompt.userChoice;
+    deferredInstallPrompt = null;
+    syncInstallNativeBtn();
+    if (res?.outcome === 'accepted') closeInstallGuide(true);
+  } catch {}
+});
+
+installContinueBtn.addEventListener('click', () => closeInstallGuide(false));
+installDismissBtn.addEventListener('click', () => closeInstallGuide(true));
+doorInstallBtn?.addEventListener('click', (e) => {
+  e.stopPropagation();
+  openInstallGuide();
+});
+
 document.getElementById('openArmoireBtn').addEventListener('click', (e) => {
   e.stopPropagation();
   openArmoireDoors();
 });
 armoireOverlay.addEventListener('click', (e) => {
+  if (e.target.closest('#doorInstallBtn')) return;
   if (e.target.closest('#openArmoireBtn') || e.target.closest('#armoirePlaque') || e.target.closest('.armoire-door')) {
     openArmoireDoors();
   }
@@ -541,4 +660,9 @@ if ('serviceWorker' in navigator) {
 if (!getPrefs().showDoorsOnLaunch) {
   armoireOverlay.classList.add('is-hidden');
 }
+try {
+  if (!isStandaloneApp() && localStorage.getItem(INSTALL_DISMISSED_KEY) !== '1') {
+    openInstallGuide();
+  }
+} catch {}
 refreshData();

@@ -1,10 +1,10 @@
 {
-  "version": "1.10.0",
-  "title": "AI Auto-Tag",
+  "version": "1.11.0",
+  "title": "Install App Guide",
   "date": "2026-12-25",
   "notes": [
-    "New 1-tap AI Auto-Fill button beside Name when adding or editing pieces",
-    "Uses your Gemini key to fill name, category, colors, seasons, vibes, and note",
-    "Works seamlessly with free uploads, batch uploads, and existing closet items"
+    "Pre-open Add to Home Screen tutorial for iPhone (Safari) and Android (Chrome)",
+    "Tap How to install as app on the closet doors anytime",
+    "Also accessible under Settings → Install App Guide"
   ]
 }

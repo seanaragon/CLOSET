@@ -2128,3 +2128,136 @@ svg use { pointer-events: none; }
   justify-content: space-between;
   margin-top: 12px;
 }
+
+/* ==========================================================================
+   v1.11.0 Pre-Open Install Tutorial ("Add to Home Screen")
+   ========================================================================== */
+.door-install-link {
+  margin-top: 14px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--rose);
+  background: var(--rose-soft);
+}
+
+.install-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 75;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  background: rgba(29, 22, 26, 0.34);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.install-overlay[hidden] { display: none; }
+
+.install-card {
+  width: 100%;
+  max-width: 340px;
+  max-height: 90%;
+  overflow-y: auto;
+  padding: 24px 20px 18px;
+  text-align: center;
+  border-radius: 30px;
+  background: var(--bg);
+  border: 1px solid var(--dock-border);
+  box-shadow: 0 28px 60px -20px rgba(0, 0, 0, 0.36);
+}
+
+.install-strawberry {
+  width: 46px;
+  height: 46px;
+  margin: 0 auto 8px;
+  display: block;
+  filter: drop-shadow(0 6px 10px rgba(214, 92, 134, 0.25));
+}
+
+.install-title {
+  margin: 0 0 5px;
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+.install-subtitle {
+  margin: 0 0 14px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--ink-2);
+}
+
+.install-os-tabs { margin-bottom: 12px; }
+
+.install-steps {
+  list-style: none;
+  margin: 0 0 16px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  text-align: left;
+}
+
+.install-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 16px;
+  background: var(--bg-soft);
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--ink);
+}
+
+.install-step-num {
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--rose);
+  background: var(--rose-soft);
+  margin-top: 1px;
+}
+
+.install-step-text { flex: 1; min-width: 0; }
+
+.install-step-hint {
+  display: block;
+  margin-top: 2px;
+  font-size: 11px;
+  color: var(--ink-3);
+}
+
+.install-inline-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  vertical-align: -3px;
+  margin: 0 2px;
+  border-radius: 5px;
+  background: var(--surface-muted);
+  color: var(--ink);
+}
+
+.install-inline-icon svg { width: 12px; height: 12px; }
+
+.install-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}

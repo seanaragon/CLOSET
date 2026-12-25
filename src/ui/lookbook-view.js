@@ -498,6 +498,7 @@ export function openSettingsModal(ctx) {
             <p class="settings-note">Running <strong>v${esc(ctx.appVersion)}</strong> · Abuya's Closet.<br>Whenever a new version is pushed to GitHub, a pop-up invites you to update safely.</p>
             <div class="settings-btn-row">
               <button class="btn-primary btn-sm" id="checkUpdateBtn" type="button">Check for Updates</button>
+              <button class="btn-secondary btn-sm" id="openInstallGuideBtn" type="button">Install App Guide</button>
             </div>
           </div>
         `;
@@ -624,6 +625,11 @@ export function openSettingsModal(ctx) {
           } else {
             ctx.toast(`You’re on the latest version (v${ctx.appVersion})`);
           }
+        });
+
+        bodyEl.querySelector('#openInstallGuideBtn')?.addEventListener('click', () => {
+          close();
+          ctx.openInstallGuide();
         });
       };
 
