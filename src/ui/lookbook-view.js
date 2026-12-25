@@ -1,6 +1,6 @@
 // Lookbook Gallery (with OOTD Log), Full Outfit Lookbook Viewer & Settings Sheet (Theme Customizer, Gemini Key, Backup, Update Check)
 
-import { deleteDiaryEntry, exportBackup, getLocalDateKey, getPrefs, importBackup, saveDiaryEntry, setPrefs } from '../db.js';
+import { deleteDiaryEntry, formatBackupAge, getBackupMeta, getLocalDateKey, getPrefs, importBackup, saveDiaryEntry, setPrefs } from '../db.js';
 import { getGeminiKey, getGeminiModels, setGeminiKey, setGeminiModels, testGeminiKey } from '../gemini.js';
 import { exportOutfitCard } from '../share-card.js';
 import { getTheme, saveTheme, THEME_PRESETS } from '../theme.js';
@@ -484,6 +484,20 @@ export function openSettingsModal(ctx) {
           <div class="settings-card">
             <h3>Backup &amp; Restore</h3>
             <p class="settings-note">All clothes &amp; outfits live privately on this phone. Save a backup file anytime to protect your collection or move to a new iPhone.</p>
+            <div style="font-size:12px;font-weight:600;color:var(--ink-2);margin-bottom:8px;">
+              Last backup: <span style="color:var(--ink);">${esc(formatBackupAge(getBackupMeta().lastBackupAt))}</span>
+            </div>
+            <div class="field-label" style="margin-top:4px;">Remind me to back up</div>
+            <div class="backup-freq-row">
+              ${[
+                { days: 3, label: '3 days' },
+                { days: 7, label: '7 days' },
+                { days: 14, label: '14 days' },
+                { days: 0, label: 'Off' }
+              ].map((opt) => `
+                <button class="chip ${(prefs.backupReminderDays ?? 7) === opt.days ? 'active' : ''}" data-backup-days="${opt.days}" type="button" style="padding:5px 11px;font-size:11.5px;">${opt.label}</button>
+              `).join('')}
+            </div>
             <div class="settings-btn-row">
               <button class="btn-secondary btn-sm" id="exportBackupBtn" type="button">Export Backup (.json)</button>
               <label class="btn-secondary btn-sm" style="cursor:pointer;">
@@ -587,17 +601,19 @@ export function openSettingsModal(ctx) {
           draw();
         });
 
+        bodyEl.querySelectorAll('[data-backup-days]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const days = Number(btn.dataset.backupDays);
+            prefs = setPrefs({ backupReminderDays: days });
+            ctx.toast(days > 0 ? `Backup reminder: every ${days} days` : 'Backup reminders turned off');
+            draw();
+          });
+        });
+
         bodyEl.querySelector('#exportBackupBtn').addEventListener('click', async () => {
           try {
-            const payload = await exportBackup();
-            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `abuyas-closet-backup-${new Date().toISOString().slice(0, 10)}.json`;
-            a.click();
-            setTimeout(() => URL.revokeObjectURL(url), 1000);
-            ctx.toast('Backup downloaded');
+            await ctx.downloadBackup();
+            draw();
           } catch (err) {
             ctx.toast(err.message || 'Could not export backup.');
           }

@@ -2259,3 +2259,41 @@ svg use { pointer-events: none; }
   flex-direction: column;
   gap: 6px;
 }
+
+/* ==========================================================================
+   v1.12.0 Periodic Backup Reminder Pop-Up
+   ========================================================================== */
+.backup-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 72;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(29, 22, 26, 0.28);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.backup-overlay[hidden] { display: none; }
+
+.backup-stats-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 14px;
+  margin-bottom: 16px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-2);
+  background: var(--bg-soft);
+}
+
+.backup-freq-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 6px 0 12px;
+}

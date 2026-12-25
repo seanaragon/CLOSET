@@ -5,14 +5,21 @@ import {
   deleteItem,
   deleteOutfit,
   deleteTrip,
+  exportBackup,
+  formatBackupAge,
   getAllItems,
   getAllOOTD,
   getAllOutfits,
   getAllTrips,
+  getBackupMeta,
   getLocalDateKey,
   getPrefs,
+  isBackupDue,
   loadSampleItems,
   logOOTD,
+  recordBackupDone,
+  recordBackupSnoozed,
+  recordDataChanged,
   saveDiaryEntry,
   saveItem,
   saveOutfit,
@@ -26,7 +33,7 @@ import { openLookViewerModal, openSettingsModal, renderLookbookView } from './ui
 import { renderOutfitView } from './ui/outfit-view.js';
 import { renderStylistView } from './ui/stylist-view.js';
 
-const APP_VERSION = '1.11.1';
+const APP_VERSION = '1.12.0';
 const INSTALL_DISMISSED_KEY = 'abuyas_closet_install_dismissed';
 applyTheme();
 const TAB_ORDER = ['closet', 'outfit', 'stylist', 'lookbook'];
@@ -225,13 +232,17 @@ const ctx = {
   openLookViewer: (look, opts = {}) => openLookViewerModal(look, ctx, opts),
   openDiary: (dateStr, prefill = null) => openDiaryEntryModal(dateStr, ctx, prefill),
   openInstallGuide: () => openInstallGuide(),
+  downloadBackup: () => downloadBackup(),
+  openBackupReminder: () => openBackupReminder(),
   async saveClosetItem(item) {
     await saveItem(item);
+    recordDataChanged();
     await refreshData();
     toast(item.id ? 'Updated in closet' : 'Added to closet');
   },
   async removeClosetItem(id) {
     await deleteItem(id);
+    recordDataChanged();
     await refreshData();
     toast('Removed from closet');
   },
@@ -259,6 +270,7 @@ const ctx = {
   },
   async saveLook(look) {
     const saved = await saveOutfit(look);
+    recordDataChanged();
     state.lookFilter = 'all';
     await refreshData();
     toast('Saved to Looks');
@@ -266,16 +278,19 @@ const ctx = {
   },
   async removeLook(id) {
     await deleteOutfit(id);
+    recordDataChanged();
     await refreshData();
     toast('Removed look');
   },
   async logLookToday(look) {
     await logOOTD({ date: getLocalDateKey(), outfitId: look.id, outfitName: look.name, itemIds: look.itemIds || [] });
+    recordDataChanged();
     await refreshData();
     toast(`Logged "${look.name}" for today`);
   },
   async saveDiary(entry) {
     const saved = await saveDiaryEntry(entry);
+    recordDataChanged();
     state.calSelectedDate = saved.date;
     await refreshData();
     toast('Diary entry saved');
@@ -283,17 +298,20 @@ const ctx = {
   },
   async removeDiary(dateStr) {
     await deleteDiaryEntry(dateStr);
+    recordDataChanged();
     await refreshData();
     toast('Diary entry removed');
   },
   async saveTrip(trip) {
     const saved = await saveTrip(trip);
+    recordDataChanged();
     state.activeTripId = saved.id;
     await refreshData();
     return saved;
   },
   async removeTrip(id) {
     await deleteTrip(id);
+    recordDataChanged();
     if (state.activeTripId === id) state.activeTripId = null;
     await refreshData();
     toast('Trip deleted');
@@ -375,6 +393,7 @@ function openArmoireDoors() {
   burstSparkles();
   armoireOverlay.classList.add('is-opening');
   setTimeout(() => armoireOverlay.classList.add('is-hidden'), 950);
+  setTimeout(() => maybePromptBackup(), 1100);
 }
 
 function closeArmoireDoors() {
@@ -596,8 +615,90 @@ if ('serviceWorker' in navigator) {
 }
 
 // ==========================================================================
+// Periodic Per-Device Backup Reminder
+// ==========================================================================
+const backupOverlay = document.getElementById('backupOverlay');
+const backupStatusPill = document.getElementById('backupStatusPill');
+const backupStatsPill = document.getElementById('backupStatsPill');
+const backupNowBtn = document.getElementById('backupNowBtn');
+const backupLaterBtn = document.getElementById('backupLaterBtn');
+
+async function downloadBackup() {
+  const payload = await exportBackup();
+  const json = JSON.stringify(payload, null, 2);
+  const filename = `abuyas-closet-backup-${getLocalDateKey()}.json`;
+  const blob = new Blob([json], { type: 'application/json' });
+
+  try {
+    if (typeof File !== 'undefined' && navigator.share && navigator.canShare) {
+      const file = new File([blob], filename, { type: 'application/json' });
+      if (navigator.canShare({ files: [file] })) {
+        await navigator.share({ files: [file], title: "Abuya's Closet Backup" });
+        recordBackupDone();
+        toast('Backup saved! Your closet is safe.');
+        return true;
+      }
+    }
+  } catch (err) {
+    if (err && err.name === 'AbortError') return false;
+  }
+
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  recordBackupDone();
+  toast('Backup saved! Your closet is safe.');
+  return true;
+}
+
+function openBackupReminder() {
+  const meta = getBackupMeta();
+  backupStatusPill.textContent = `Last backup: ${formatBackupAge(meta.lastBackupAt)}`;
+  backupStatsPill.textContent = `${state.items.length} piece${state.items.length === 1 ? '' : 's'} · ${state.outfits.length} look${state.outfits.length === 1 ? '' : 's'} · ${state.ootd.length} diary`;
+  backupOverlay.hidden = false;
+}
+
+function closeBackupReminder() {
+  backupOverlay.hidden = true;
+}
+
+function maybePromptBackup() {
+  if (!installOverlay.hidden || !updateOverlay.hidden || !modalRoot.hidden) return false;
+  if (!isBackupDue(state)) return false;
+  openBackupReminder();
+  return true;
+}
+
+backupNowBtn.addEventListener('click', async () => {
+  backupNowBtn.disabled = true;
+  try {
+    const ok = await downloadBackup();
+    if (ok) {
+      burstSparkles();
+      closeBackupReminder();
+    }
+  } catch (err) {
+    toast(err?.message || 'Could not export backup.');
+  } finally {
+    backupNowBtn.disabled = false;
+  }
+});
+
+backupLaterBtn.addEventListener('click', () => {
+  recordBackupSnoozed();
+  closeBackupReminder();
+  toast("We'll remind you tomorrow");
+});
+
+window.__closetBackup = { check: maybePromptBackup, show: openBackupReminder };
+
+// ==========================================================================
 // Bootstrap
 // ==========================================================================
+getBackupMeta();
 if (!getPrefs().showDoorsOnLaunch) {
   armoireOverlay.classList.add('is-hidden');
 }
@@ -606,4 +707,8 @@ try {
     openInstallGuide();
   }
 } catch {}
-refreshData();
+refreshData().then(() => {
+  if (!getPrefs().showDoorsOnLaunch) {
+    setTimeout(() => maybePromptBackup(), 1500);
+  }
+});

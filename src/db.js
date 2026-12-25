@@ -333,7 +333,8 @@ export async function importBackup(data, mode = 'merge') {
 const PREFS_KEY = 'abuyas_closet_prefs';
 const DEFAULT_PREFS = {
   showDoorsOnLaunch: true,
-  sparklesEnabled: true
+  sparklesEnabled: true,
+  backupReminderDays: 7
 };
 
 export function getPrefs() {
@@ -350,4 +351,78 @@ export function setPrefs(patch) {
     localStorage.setItem(PREFS_KEY, JSON.stringify(next));
   } catch {}
   return next;
+}
+
+// Per-device backup reminder tracking
+const BACKUP_META_KEY = 'abuyas_closet_backup_meta';
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+function writeBackupMeta(meta) {
+  try {
+    localStorage.setItem(BACKUP_META_KEY, JSON.stringify(meta));
+  } catch {}
+  return meta;
+}
+
+export function getBackupMeta() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(BACKUP_META_KEY) || '{}');
+    const meta = {
+      firstSeenAt: Number(raw.firstSeenAt) || 0,
+      lastBackupAt: Number(raw.lastBackupAt) || 0,
+      lastSnoozedAt: Number(raw.lastSnoozedAt) || 0,
+      lastChangeAt: Number(raw.lastChangeAt) || 0
+    };
+    if (!meta.firstSeenAt) {
+      meta.firstSeenAt = Date.now();
+      writeBackupMeta(meta);
+    }
+    return meta;
+  } catch {
+    const meta = { firstSeenAt: Date.now(), lastBackupAt: 0, lastSnoozedAt: 0, lastChangeAt: 0 };
+    writeBackupMeta(meta);
+    return meta;
+  }
+}
+
+export function recordBackupDone() {
+  const meta = getBackupMeta();
+  meta.lastBackupAt = Date.now();
+  meta.lastSnoozedAt = 0;
+  return writeBackupMeta(meta);
+}
+
+export function recordBackupSnoozed() {
+  const meta = getBackupMeta();
+  meta.lastSnoozedAt = Date.now();
+  return writeBackupMeta(meta);
+}
+
+export function recordDataChanged() {
+  const meta = getBackupMeta();
+  meta.lastChangeAt = Date.now();
+  return writeBackupMeta(meta);
+}
+
+export function formatBackupAge(ts) {
+  if (!ts) return 'Never backed up';
+  const days = Math.floor((Date.now() - ts) / DAY_MS);
+  if (days <= 0) return 'Today';
+  if (days === 1) return 'Yesterday';
+  return `${days} days ago`;
+}
+
+export function isBackupDue({ items = [], outfits = [], ootd = [], trips = [] } = {}) {
+  const days = Number(getPrefs().backupReminderDays);
+  if (!days || days <= 0) return false;
+  const hasRealData = items.some((i) => !i.isSample) || outfits.length > 0 || ootd.length > 0 || trips.length > 0;
+  if (!hasRealData) return false;
+
+  const meta = getBackupMeta();
+  const now = Date.now();
+  if (meta.lastSnoozedAt && now - meta.lastSnoozedAt < DAY_MS) return false;
+  if (meta.lastBackupAt && meta.lastChangeAt && meta.lastChangeAt <= meta.lastBackupAt) return false;
+
+  const anchor = meta.lastBackupAt || meta.firstSeenAt || now;
+  return now - anchor >= days * DAY_MS;
 }
