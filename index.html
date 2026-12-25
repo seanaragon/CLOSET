@@ -101,6 +101,33 @@
         <rect x="9" y="9" width="11" height="11" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.6"/>
         <path d="M6 15H5.5A1.5 1.5 0 0 1 4 13.5v-8A1.5 1.5 0 0 1 5.5 4h8A1.5 1.5 0 0 1 15 5.5V6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
       </symbol>
+      <symbol id="icon-share" viewBox="0 0 24 24">
+        <path d="M12 3v12M8 7l4-4 4 4M5 12v6.5A2.5 2.5 0 0 0 7.5 21h9a2.5 2.5 0 0 0 2.5-2.5V12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+      </symbol>
+      <symbol id="icon-laundry" viewBox="0 0 24 24">
+        <path d="M7.5 5.5a2 2 0 0 1 2-2h5a2 2 0 0 1 2 2M4 9h16l-1.3 9.2A2.5 2.5 0 0 1 16.2 20.5H7.8a2.5 2.5 0 0 1-2.5-2.3L4 9z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+        <path d="M8.5 13.5c1.1-1.2 2.4-1.2 3.5 0s2.4 1.2 3.5 0" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+      </symbol>
+      <symbol id="icon-locate" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="1.6"/>
+        <circle cx="12" cy="12" r="7" fill="none" stroke="currentColor" stroke-width="1.5"/>
+        <path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+      </symbol>
+      <symbol id="icon-clasp-bow" viewBox="0 0 96 52">
+        <defs>
+          <linearGradient id="satinBow" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#F7C9D9"/>
+            <stop offset="55%" stop-color="#E59AB4"/>
+            <stop offset="100%" stop-color="#CC7997"/>
+          </linearGradient>
+        </defs>
+        <path d="M48 24 C39 9, 17 2, 10 15 C5 24, 15 33, 30 30 C39 28, 44 26, 48 24Z" fill="url(#satinBow)" stroke="#BA6786" stroke-width="1.1"/>
+        <path d="M48 24 C57 9, 79 2, 86 15 C91 24, 81 33, 66 30 C57 28, 52 26, 48 24Z" fill="url(#satinBow)" stroke="#BA6786" stroke-width="1.1"/>
+        <path d="M43 27 C36 35, 25 43, 17 50 L25 45 L31 51 C37 42, 43 34, 46 29Z" fill="url(#satinBow)" stroke="#BA6786" stroke-width="1"/>
+        <path d="M53 27 C60 35, 71 43, 79 50 L71 45 L65 51 C59 42, 53 34, 50 29Z" fill="url(#satinBow)" stroke="#BA6786" stroke-width="1"/>
+        <ellipse cx="48" cy="24" rx="8.2" ry="6.8" fill="#FCE9F0" stroke="url(#champagneGrad)" stroke-width="1.8"/>
+        <circle cx="46.5" cy="22.5" r="2.2" fill="#FFFFFF" opacity="0.85"/>
+      </symbol>
     </defs>
   </svg>
 
@@ -170,29 +197,77 @@
         </button>
       </nav>
 
-      <!-- Minimal Fluted Frosted-Glass Entrance -->
+      <!-- Rich Boutique Double Armoire Doors Entrance -->
       <div class="armoire-overlay" id="armoireOverlay" role="dialog" aria-label="Enter Jagiya's Closet">
+        <div class="armoire-glow"></div>
         <div class="armoire-stage">
+          <div class="armoire-crown">
+            <div class="crown-molding"></div>
+            <div class="crown-crest">✦</div>
+          </div>
+
           <div class="armoire-frame">
             <div class="armoire-door armoire-door-left">
-              <div class="glass-door-panel"></div>
-            </div>
-            <div class="armoire-door armoire-door-right">
-              <div class="glass-door-panel"></div>
-            </div>
-
-            <div class="armoire-center-clasp">
-              <div class="entrance-minimal">
-                <h1 class="entrance-title">Jagiya's Closet</h1>
-                <p class="entrance-caption">Your private wardrobe</p>
-                <button class="entrance-enter-btn" id="openArmoireBtn" type="button">
-                  Enter
-                  <svg viewBox="0 0 24 24" width="14" height="14"><use href="#icon-chevron"/></svg>
-                </button>
-                <span class="entrance-swipe-hint">or swipe up</span>
+              <div class="door-outer-trim">
+                <div class="door-window-arch">
+                  <div class="glass-silhouette silhouette-left" aria-hidden="true">
+                    <span class="sil-rod"></span>
+                    <span class="sil-garment sil-coat"></span>
+                    <span class="sil-garment sil-blouse"></span>
+                  </div>
+                  <span class="mullion mullion-v"></span>
+                  <span class="mullion mullion-h1"></span>
+                  <span class="mullion mullion-h2"></span>
+                </div>
+                <div class="door-lower-panel">
+                  <span class="panel-medallion">✿</span>
+                </div>
+              </div>
+              <div class="door-handle door-handle-left" aria-hidden="true">
+                <span class="handle-plate"></span>
+                <span class="handle-ring"></span>
               </div>
             </div>
+
+            <div class="armoire-door armoire-door-right">
+              <div class="door-outer-trim">
+                <div class="door-window-arch">
+                  <div class="glass-silhouette silhouette-right" aria-hidden="true">
+                    <span class="sil-rod"></span>
+                    <span class="sil-garment sil-dress"></span>
+                    <span class="sil-garment sil-cardigan"></span>
+                  </div>
+                  <span class="mullion mullion-v"></span>
+                  <span class="mullion mullion-h1"></span>
+                  <span class="mullion mullion-h2"></span>
+                </div>
+                <div class="door-lower-panel">
+                  <span class="panel-medallion">✿</span>
+                </div>
+              </div>
+              <div class="door-handle door-handle-right" aria-hidden="true">
+                <span class="handle-plate"></span>
+                <span class="handle-ring"></span>
+              </div>
+            </div>
+
+            <div class="armoire-center-clasp" id="armoirePlaque">
+              <div class="armoire-plaque">
+                <div class="armoire-plaque-inner">
+                  <span class="plaque-eyebrow">Private Wardrobe</span>
+                  <h1 class="entrance-title">Jagiya's<br>Closet</h1>
+                  <span class="plaque-divider">✦ ── ✦</span>
+                  <button class="entrance-enter-btn" id="openArmoireBtn" type="button">
+                    Open Closet
+                  </button>
+                  <span class="entrance-swipe-hint">Tap bow or swipe up</span>
+                </div>
+              </div>
+              <svg class="plaque-bow" viewBox="0 0 96 52" aria-hidden="true"><use href="#icon-clasp-bow"/></svg>
+            </div>
           </div>
+
+          <div class="armoire-plinth"></div>
         </div>
       </div>
 

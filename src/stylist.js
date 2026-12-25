@@ -74,16 +74,17 @@ function buildStylistNote(combo, vibe, weather) {
 }
 
 export function generateRecommendations(items, { vibe = 'any', weather = 'breezy', anchorId = null, limit = 4 } = {}) {
-  if (!items || items.length < 2) return [];
+  const available = (items || []).filter((i) => !i.inLaundry || i.id === anchorId);
+  if (available.length < 2) return [];
 
-  const tops = items.filter((i) => i.category === 'tops');
-  const jackets = items.filter((i) => i.category === 'jackets');
-  const dresses = items.filter((i) => i.category === 'dresses');
-  const bottoms = items.filter((i) => ['pants', 'shorts', 'skirts'].includes(i.category));
-  const shoes = items.filter((i) => i.category === 'shoes');
-  const accessories = items.filter((i) => i.category === 'accessories');
+  const tops = available.filter((i) => i.category === 'tops');
+  const jackets = available.filter((i) => i.category === 'jackets');
+  const dresses = available.filter((i) => i.category === 'dresses');
+  const bottoms = available.filter((i) => ['pants', 'shorts', 'skirts'].includes(i.category));
+  const shoes = available.filter((i) => i.category === 'shoes');
+  const accessories = available.filter((i) => i.category === 'accessories');
 
-  const anchor = anchorId ? items.find((i) => i.id === anchorId) : null;
+  const anchor = anchorId ? available.find((i) => i.id === anchorId) : null;
   const needLayer = weather === 'breezy' || weather === 'cool' || weather === 'rainy';
 
   const candidates = [];

@@ -1,5 +1,6 @@
 // Outfit Builder View: Mix & Match Rack (Clueless Style) + Freeform Flat-Lay Moodboard Canvas
 
+import { exportOutfitCard } from '../share-card.js';
 import { pickSmartFill } from '../stylist.js';
 
 const RACK_SLOTS = [
@@ -147,13 +148,16 @@ export function renderOutfitView(container, ctx) {
         }
       </div>
 
-      <div class="outfit-controls-row">
+      <div class="outfit-controls-row" style="grid-template-columns:1fr auto auto 1.2fr;">
         <button class="btn-secondary btn-sm" id="shuffleRackBtn" type="button">
           <svg viewBox="0 0 24 24"><use href="#icon-shuffle"/></svg>
           Shuffle
         </button>
         <button class="btn-secondary btn-sm" id="smartFillBtn" type="button" title="Smart Match" aria-label="Smart Match">
           <svg viewBox="0 0 24 24"><use href="#icon-sparkle"/></svg>
+        </button>
+        <button class="btn-secondary btn-sm" id="shareRackBtn" type="button" title="Share Outfit Card" aria-label="Share Outfit Card">
+          <svg viewBox="0 0 24 24"><use href="#icon-share"/></svg>
         </button>
         <button class="btn-primary btn-sm" id="saveRackBtn" type="button">Save Look</button>
       </div>
@@ -278,6 +282,19 @@ export function renderOutfitView(container, ctx) {
       }
       ctx.toast('Styled a harmonious combo ✨');
       renderOutfitView(container, ctx);
+    });
+
+    // Share aesthetic outfit card PNG
+    container.querySelector('#shareRackBtn').addEventListener('click', async () => {
+      const active = getActiveItems();
+      if (!active.length) { ctx.toast('Select at least one piece first.'); return; }
+      try {
+        const mode = await exportOutfitCard({ name: 'Today\'s Look', occasion: 'Styled Look', items: active });
+        if (mode === 'downloaded') ctx.toast('Outfit card saved');
+        else if (mode === 'shared') ctx.toast('Shared outfit card');
+      } catch (err) {
+        ctx.toast(err.message || 'Could not export outfit card.');
+      }
     });
 
     // Save look

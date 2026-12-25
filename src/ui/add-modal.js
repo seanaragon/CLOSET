@@ -68,9 +68,21 @@ export function openAddModal(ctx, existingItem = null) {
   let vibes = new Set(existingItem?.vibes || ['cafe', 'casual']);
   let notes = existingItem?.notes || '';
 
+  // Batch upload queue for multi-photo selection
+  let batchQueue = [];
+  let batchIndex = 0;
+
   ctx.openModal({
     title: isEdit ? 'Edit Piece' : 'Add to Closet',
     render(bodyEl, close) {
+      const loadQueueFile = async (idx) => {
+        const file = batchQueue[idx];
+        if (!file) return;
+        rawSrc = await fileToDataUrl(file);
+        name = file.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').trim();
+        removeBg = true;
+        await runCutout(true);
+      };
       const runCutout = async (updateColors = false) => {
         if (!rawSrc) return;
         processing = true;
@@ -99,12 +111,19 @@ export function openAddModal(ctx, existingItem = null) {
             </div>
           ` : ''}
 
+          ${!isEdit && batchQueue.length > 1 ? `
+            <div class="batch-bar">
+              <span>Photo ${batchIndex + 1} of ${batchQueue.length}</span>
+              <button class="btn-ghost btn-sm" id="skipBatchBtn" type="button" style="padding:3px 10px;font-size:11.5px;">Skip</button>
+            </div>
+          ` : ''}
+
           ${!isEdit && tab === 'upload' ? `
             <label class="upload-zone">
-              <input type="file" id="flatLayInput" accept="image/*">
+              <input type="file" id="flatLayInput" accept="image/*" multiple>
               <svg viewBox="0 0 24 24"><use href="#icon-upload"/></svg>
-              <span>${rawSrc ? 'Tap to replace photo' : 'Upload Flat-Lay Photo'}</span>
-              <span style="font-size:11.5px;font-weight:500;color:var(--ink-tertiary);">White backgrounds trim automatically</span>
+              <span>${rawSrc ? 'Tap to replace photo' : 'Upload Flat-Lay Photo(s)'}</span>
+              <span style="font-size:11.5px;font-weight:500;color:var(--ink-3);">Select 1 or multiple — backgrounds trim automatically</span>
             </label>
 
             <div class="compact-prompt-row">
@@ -241,7 +260,13 @@ export function openAddModal(ctx, existingItem = null) {
           </details>
 
           <button class="btn-primary btn-full" id="saveItemBtn" type="button">
-            ${isEdit ? 'Save Changes' : 'Add to Closet'}
+            ${isEdit
+              ? 'Save Changes'
+              : batchQueue.length > 1 && batchIndex < batchQueue.length - 1
+                ? `Add & Next (${batchIndex + 1}/${batchQueue.length})`
+                : batchQueue.length > 1
+                  ? `Finish & Add (${batchQueue.length}/${batchQueue.length})`
+                  : 'Add to Closet'}
           </button>
         `;
 
@@ -269,16 +294,33 @@ export function openAddModal(ctx, existingItem = null) {
           ctx.openSettings();
         });
 
-        // Upload flat-lay photo
+        // Upload flat-lay photo (supports single or batch multi-photo selection)
         bodyEl.querySelector('#flatLayInput')?.addEventListener('change', async (e) => {
-          const file = e.target.files?.[0];
-          if (!file) return;
+          const files = Array.from(e.target.files || []);
+          if (!files.length) return;
           try {
-            rawSrc = await fileToDataUrl(file);
-            if (!name) name = file.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').trim();
-            await runCutout(true);
+            if (files.length > 1) {
+              batchQueue = files;
+              batchIndex = 0;
+              await loadQueueFile(0);
+            } else {
+              batchQueue = [];
+              batchIndex = 0;
+              rawSrc = await fileToDataUrl(files[0]);
+              if (!name) name = files[0].name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').trim();
+              await runCutout(true);
+            }
           } catch (err) {
             ctx.toast(err.message || 'Could not load image.');
+          }
+        });
+
+        bodyEl.querySelector('#skipBatchBtn')?.addEventListener('click', async () => {
+          if (batchIndex < batchQueue.length - 1) {
+            batchIndex++;
+            await loadQueueFile(batchIndex);
+          } else {
+            close();
           }
         });
 
@@ -377,6 +419,11 @@ export function openAddModal(ctx, existingItem = null) {
             notes: notes.trim(),
             isSample: false
           });
+          if (!isEdit && batchQueue.length > 1 && batchIndex < batchQueue.length - 1) {
+            batchIndex++;
+            await loadQueueFile(batchIndex);
+            return;
+          }
           ctx.burstSparkles();
           close();
         });

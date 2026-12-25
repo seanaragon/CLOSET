@@ -1,4 +1,5 @@
 import {
+  clearAllLaundry,
   clearSampleItems,
   deleteItem,
   deleteOutfit,
@@ -17,7 +18,7 @@ import { openSettingsModal, renderLookbookView } from './ui/lookbook-view.js';
 import { renderOutfitView } from './ui/outfit-view.js';
 import { renderStylistView } from './ui/stylist-view.js';
 
-const APP_VERSION = '1.3.0';
+const APP_VERSION = '1.4.1';
 const TAB_ORDER = ['closet', 'outfit', 'stylist', 'lookbook'];
 
 const state = {
@@ -213,6 +214,17 @@ const ctx = {
     await refreshData();
     toast('Removed from closet');
   },
+  async toggleLaundry(item) {
+    item.inLaundry = !item.inLaundry;
+    await saveItem(item);
+    await refreshData();
+    toast(item.inLaundry ? 'Marked in wash' : 'Marked clean');
+  },
+  async markAllClean() {
+    const n = await clearAllLaundry();
+    await refreshData();
+    toast(n ? `Marked ${n} piece${n === 1 ? '' : 's'} clean` : 'All clean');
+  },
   async loadSamples() {
     await loadSampleItems();
     await refreshData();
@@ -336,7 +348,15 @@ armoireOverlay.addEventListener('touchend', (e) => {
   doorTouchStartY = null;
 }, { passive: true });
 
-document.getElementById('openArmoireBtn').addEventListener('click', openArmoireDoors);
+document.getElementById('openArmoireBtn').addEventListener('click', (e) => {
+  e.stopPropagation();
+  openArmoireDoors();
+});
+armoireOverlay.addEventListener('click', (e) => {
+  if (e.target.closest('#openArmoireBtn') || e.target.closest('#armoirePlaque') || e.target.closest('.armoire-door')) {
+    openArmoireDoors();
+  }
+});
 document.getElementById('closeDoorsBtn').addEventListener('click', closeArmoireDoors);
 document.getElementById('openAddBtn').addEventListener('click', () => openAddModal(ctx));
 document.getElementById('settingsBtn').addEventListener('click', () => openSettingsModal(ctx));

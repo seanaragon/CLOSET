@@ -2,6 +2,7 @@
 
 import { getGeminiKey, getGeminiModels, setGeminiKey, setGeminiModels, testGeminiKey } from '../gemini.js';
 import { exportBackup, getPrefs, importBackup, setPrefs } from '../db.js';
+import { exportOutfitCard } from '../share-card.js';
 
 function esc(str = '') {
   return String(str).replace(/[&<>"']/g, (c) => ({
@@ -56,8 +57,11 @@ export function renderLookbookView(container, ctx) {
                 <div class="look-occasion" style="text-transform:capitalize;">${esc(look.occasion || 'saved')} · ${lookItems.length} pieces</div>
                 <div class="look-actions">
                   <button class="btn-primary btn-sm" data-wore="${esc(look.id)}" type="button" style="flex:1;padding:6px 10px;font-size:11px;">Wore Today</button>
-                  <button class="btn-secondary btn-sm" data-open-look="${esc(look.id)}" type="button" style="padding:6px 10px;font-size:11px;">Edit</button>
-                  <button class="btn-ghost btn-sm" data-del-look="${esc(look.id)}" type="button" style="padding:4px 7px;font-size:11px;color:var(--ink-tertiary);" title="Delete look">✕</button>
+                  <button class="share-icon-btn" data-share-look="${esc(look.id)}" type="button" title="Share Outfit Card" aria-label="Share Outfit Card">
+                    <svg viewBox="0 0 24 24"><use href="#icon-share"/></svg>
+                  </button>
+                  <button class="btn-secondary btn-sm" data-open-look="${esc(look.id)}" type="button" style="padding:6px 9px;font-size:11px;">Edit</button>
+                  <button class="btn-ghost btn-sm" data-del-look="${esc(look.id)}" type="button" style="padding:4px 6px;font-size:11px;color:var(--ink-3);" title="Delete look">✕</button>
                 </div>
               </div>
             `;
@@ -86,6 +90,21 @@ export function renderLookbookView(container, ctx) {
       if (!look) return;
       await ctx.logLookToday(look);
       ctx.burstSparkles();
+    });
+  });
+
+  container.querySelectorAll('[data-share-look]').forEach((b) => {
+    b.addEventListener('click', async () => {
+      const look = outfits.find((o) => o.id === b.dataset.shareLook);
+      if (!look) return;
+      const lookItems = (look.itemIds || []).map((id) => itemsById.get(id)).filter(Boolean);
+      try {
+        const mode = await exportOutfitCard({ name: look.name, occasion: look.occasion, items: lookItems });
+        if (mode === 'downloaded') ctx.toast('Outfit card saved');
+        else if (mode === 'shared') ctx.toast('Shared outfit card');
+      } catch (err) {
+        ctx.toast(err.message || 'Could not export outfit card.');
+      }
     });
   });
 

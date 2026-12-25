@@ -1,4 +1,4 @@
-const CACHE = 'jagiyas-closet-1.3.0';
+const CACHE = 'jagiyas-closet-1.4.1';
 const CORE = [
   './',
   'index.html',
@@ -13,6 +13,8 @@ const CORE = [
   'src/bg-remove.js',
   'src/gemini.js',
   'src/stylist.js',
+  'src/weather.js',
+  'src/share-card.js',
   'src/ui/closet-view.js',
   'src/ui/add-modal.js',
   'src/ui/outfit-view.js',
@@ -58,8 +60,8 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(req.url);
 
-  // Never cache Gemini API calls
-  if (url.hostname.includes('generativelanguage.googleapis.com')) {
+  // Never cache live Gemini API or Open-Meteo weather calls
+  if (url.hostname.includes('generativelanguage.googleapis.com') || url.hostname.includes('api.open-meteo.com')) {
     return;
   }
 

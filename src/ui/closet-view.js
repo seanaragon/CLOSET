@@ -37,6 +37,7 @@ export function renderClosetView(container, ctx) {
 
   const countZone = (cats) => items.filter((i) => cats.includes(i.category)).length;
 
+  const laundryCount = items.filter((i) => i.inLaundry).length;
   let bodyHtml = '';
 
   if (items.length === 0) {
@@ -59,7 +60,8 @@ export function renderClosetView(container, ctx) {
       ? hangingItems.map((item, idx) => `
           <div class="hanger-slot" style="--idx:${idx}">
             <svg class="hanger-svg" viewBox="0 0 120 38"><use href="#icon-hanger"/></svg>
-            <button class="garment-card" data-item-id="${esc(item.id)}" type="button">
+            <button class="garment-card ${item.inLaundry ? 'is-in-laundry' : ''}" data-item-id="${esc(item.id)}" type="button">
+              ${item.inLaundry ? '<span class="wash-pill">Wash</span>' : ''}
               ${item.favorite ? '<svg class="garment-fav-dot" viewBox="0 0 24 24" aria-label="Favorite"><use href="#icon-heart-fill"/></svg>' : ''}
               <div class="garment-thumb"><img src="${esc(item.image)}" alt="${esc(item.name)}" loading="lazy"></div>
               <div class="garment-name">${esc(item.name)}</div>
@@ -71,7 +73,8 @@ export function renderClosetView(container, ctx) {
 
     const gridCards = hangingItems.length
       ? hangingItems.map((item) => `
-          <button class="closet-mini-card" data-item-id="${esc(item.id)}" type="button">
+          <button class="closet-mini-card ${item.inLaundry ? 'is-in-laundry' : ''}" data-item-id="${esc(item.id)}" type="button">
+            ${item.inLaundry ? '<span class="wash-pill">Wash</span>' : ''}
             ${item.favorite ? '<svg class="garment-fav-dot" viewBox="0 0 24 24" aria-label="Favorite"><use href="#icon-heart-fill"/></svg>' : ''}
             <div class="garment-thumb"><img src="${esc(item.image)}" alt="${esc(item.name)}" loading="lazy"></div>
             <div class="garment-name">${esc(item.name)}</div>
@@ -130,7 +133,8 @@ export function renderClosetView(container, ctx) {
                     ${dItems.length
                       ? `<div class="closet-grid">
                           ${dItems.map((item) => `
-                            <button class="closet-mini-card" data-item-id="${esc(item.id)}" type="button">
+                            <button class="closet-mini-card ${item.inLaundry ? 'is-in-laundry' : ''}" data-item-id="${esc(item.id)}" type="button">
+                              ${item.inLaundry ? '<span class="wash-pill">Wash</span>' : ''}
                               ${item.favorite ? '<svg class="garment-fav-dot" viewBox="0 0 24 24" aria-label="Favorite"><use href="#icon-heart-fill"/></svg>' : ''}
                               <div class="garment-thumb"><img src="${esc(item.image)}" alt="${esc(item.name)}" loading="lazy"></div>
                               <div class="garment-name">${esc(item.name)}</div>
@@ -160,7 +164,8 @@ export function renderClosetView(container, ctx) {
                 <div class="shoe-shelf-row">
                   <div class="shoe-shelf-items">
                     ${pair.map((item) => `
-                      <button class="shoe-card" data-item-id="${esc(item.id)}" type="button">
+                      <button class="shoe-card ${item.inLaundry ? 'is-in-laundry' : ''}" data-item-id="${esc(item.id)}" type="button">
+                        ${item.inLaundry ? '<span class="wash-pill">Wash</span>' : ''}
                         ${item.favorite ? '<svg class="garment-fav-dot" viewBox="0 0 24 24" aria-label="Favorite"><use href="#icon-heart-fill"/></svg>' : ''}
                         <div class="garment-thumb"><img src="${esc(item.image)}" alt="${esc(item.name)}" loading="lazy"></div>
                         <div class="garment-name">${esc(item.name)}</div>
@@ -186,7 +191,8 @@ export function renderClosetView(container, ctx) {
         ${accItems.length
           ? `<div class="vanity-grid">
               ${accItems.map((item) => `
-                <button class="vanity-slot" data-item-id="${esc(item.id)}" type="button">
+                <button class="vanity-slot ${item.inLaundry ? 'is-in-laundry' : ''}" data-item-id="${esc(item.id)}" type="button">
+                  ${item.inLaundry ? '<span class="wash-pill">Wash</span>' : ''}
                   ${item.favorite ? '<svg class="garment-fav-dot" viewBox="0 0 24 24" aria-label="Favorite"><use href="#icon-heart-fill"/></svg>' : ''}
                   <div class="garment-thumb"><img src="${esc(item.image)}" alt="${esc(item.name)}" loading="lazy"></div>
                   <div class="garment-name">${esc(item.name)}</div>
@@ -232,12 +238,20 @@ export function renderClosetView(container, ctx) {
       </div>
     ` : ''}
 
+    ${laundryCount > 0 ? `
+      <div class="laundry-bar">
+        <span>${laundryCount} in wash</span>
+        <button class="btn-secondary btn-sm" id="markAllCleanBtn" type="button" style="padding:5px 11px;font-size:11.5px;">Mark all clean</button>
+      </div>
+    ` : ''}
+
     ${bodyHtml}
   `;
 
-  // Wire empty state buttons
+  // Wire empty state & laundry bar buttons
   container.querySelector('#emptyAddBtn')?.addEventListener('click', () => ctx.openAddModal());
   container.querySelector('#emptySampleBtn')?.addEventListener('click', () => ctx.loadSamples());
+  container.querySelector('#markAllCleanBtn')?.addEventListener('click', () => ctx.markAllClean());
 
   // Zone tabs
   container.querySelectorAll('[data-zone]').forEach((btn) => {
@@ -351,8 +365,12 @@ export function openItemDetailModal(item, ctx) {
               <svg viewBox="0 0 24 24"><use href="#${item.favorite ? 'icon-heart-fill' : 'icon-heart'}"/></svg>
               ${item.favorite ? 'Favorited' : 'Favorite'}
             </button>
-            <button class="btn-secondary" id="detailEditBtn" type="button">Edit Details</button>
+            <button class="btn-secondary" id="detailLaundryBtn" type="button">
+              <svg viewBox="0 0 24 24"><use href="#icon-laundry"/></svg>
+              ${item.inLaundry ? 'Mark Clean' : 'In Laundry'}
+            </button>
           </div>
+          <button class="btn-secondary btn-full" id="detailEditBtn" style="margin-top:8px;" type="button">Edit Details</button>
           <div style="margin-top:12px;text-align:center;">
             ${confirmDelete
               ? `<div style="display:flex;gap:8px;justify-content:center;">
@@ -371,6 +389,10 @@ export function openItemDetailModal(item, ctx) {
         bodyEl.querySelector('#detailFavBtn').addEventListener('click', async () => {
           item.favorite = !item.favorite;
           await ctx.saveClosetItem(item);
+          draw();
+        });
+        bodyEl.querySelector('#detailLaundryBtn').addEventListener('click', async () => {
+          await ctx.toggleLaundry(item);
           draw();
         });
         bodyEl.querySelector('#detailEditBtn').addEventListener('click', () => {

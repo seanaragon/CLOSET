@@ -2,6 +2,7 @@
 
 import { askGeminiStylist, getGeminiKey } from '../gemini.js';
 import { generateRecommendations } from '../stylist.js';
+import { fetchLiveWeather, getCachedWeather } from '../weather.js';
 
 const VIBES = ['any', 'cafe', 'date', 'casual', 'dressy', 'office', 'cozy'];
 const WEATHERS = [
@@ -22,6 +23,10 @@ export function renderStylistView(container, ctx) {
   const items = state.items || [];
   if (!state.stylistVibe) state.stylistVibe = 'any';
   if (!state.stylistWeather) state.stylistWeather = 'breezy';
+  if (state.liveWeather === undefined) state.liveWeather = getCachedWeather();
+  if (state.liveWeather && !state.weatherManual) {
+    state.stylistWeather = state.liveWeather.weatherKey;
+  }
   if (state.stylistAnchorId && !items.some((i) => i.id === state.stylistAnchorId)) {
     state.stylistAnchorId = null;
   }
@@ -74,6 +79,9 @@ export function renderStylistView(container, ctx) {
               <svg viewBox="0 0 24 24"><use href="#${w.icon}"/></svg>
             </button>
           `).join('')}
+          <button class="weather-seg-btn ${state.liveWeather && !state.weatherManual ? 'active' : ''}" id="liveWeatherBtn" type="button" title="Use live weather" aria-label="Use live weather">
+            <svg viewBox="0 0 24 24"><use href="#icon-locate"/></svg>
+          </button>
         </div>
 
         <div style="display:inline-flex;align-items:center;gap:6px;">
@@ -87,6 +95,13 @@ export function renderStylistView(container, ctx) {
           </button>
         </div>
       </div>
+
+      ${state.liveWeather ? `
+        <div class="live-weather-pill">
+          <svg viewBox="0 0 24 24" width="12" height="12"><use href="#icon-locate"/></svg>
+          <span>${state.liveWeather.tempC}°C · ${esc(state.liveWeather.label)} · Live</span>
+        </div>
+      ` : ''}
 
       ${state.geminiRecs?.length ? `
         <div style="margin-top:8px;display:flex;align-items:center;justify-content:space-between;font-size:11.5px;color:var(--ink-secondary);padding:0 4px;">
@@ -131,10 +146,26 @@ export function renderStylistView(container, ctx) {
   });
   container.querySelectorAll('[data-sweather]').forEach((btn) => {
     btn.addEventListener('click', () => {
+      state.weatherManual = true;
       state.stylistWeather = btn.dataset.sweather;
       state.geminiRecs = null;
       renderStylistView(container, ctx);
     });
+  });
+
+  container.querySelector('#liveWeatherBtn')?.addEventListener('click', async () => {
+    ctx.toast('Checking local weather…');
+    try {
+      const w = await fetchLiveWeather();
+      state.liveWeather = w;
+      state.weatherManual = false;
+      state.stylistWeather = w.weatherKey;
+      state.geminiRecs = null;
+      renderStylistView(container, ctx);
+      ctx.toast(`${w.tempC}°C · ${w.label}`);
+    } catch (err) {
+      ctx.toast(err.message || 'Could not load live weather.');
+    }
   });
 
   container.querySelector('#clearAnchorBtn')?.addEventListener('click', () => {
