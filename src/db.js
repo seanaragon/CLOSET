@@ -1,10 +1,11 @@
 import { SAMPLE_ITEMS } from './samples.js';
 
 const DB_NAME = 'abuyas-closet-db';
-const DB_VERSION = 1;
+const DB_VERSION = 2;
 const STORE_ITEMS = 'items';
 const STORE_OUTFITS = 'outfits';
 const STORE_OOTD = 'ootd';
+const STORE_TRIPS = 'trips';
 
 let dbPromise = null;
 
@@ -22,6 +23,9 @@ function openDB() {
       }
       if (!db.objectStoreNames.contains(STORE_OOTD)) {
         db.createObjectStore(STORE_OOTD, { keyPath: 'id' });
+      }
+      if (!db.objectStoreNames.contains(STORE_TRIPS)) {
+        db.createObjectStore(STORE_TRIPS, { keyPath: 'id' });
       }
     };
     req.onsuccess = () => resolve(req.result);
@@ -227,20 +231,56 @@ export async function clearSampleItems() {
   return removed;
 }
 
+// Trips / Packing Lists
+export async function getAllTrips() {
+  const db = await openDB();
+  const tx = db.transaction(STORE_TRIPS, 'readonly');
+  const rows = await reqPromise(tx.objectStore(STORE_TRIPS).getAll());
+  return (rows || []).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+}
+
+export async function saveTrip(trip) {
+  const db = await openDB();
+  const record = {
+    ...trip,
+    id: trip.id || makeId('trip'),
+    name: (trip.name || 'My Trip').trim(),
+    days: Number(trip.days) || 3,
+    weather: trip.weather || 'breezy',
+    itemIds: Array.isArray(trip.itemIds) ? trip.itemIds : [],
+    checkedIds: Array.isArray(trip.checkedIds) ? trip.checkedIds : [],
+    createdAt: trip.createdAt || Date.now(),
+    updatedAt: Date.now()
+  };
+  const tx = db.transaction(STORE_TRIPS, 'readwrite');
+  tx.objectStore(STORE_TRIPS).put(record);
+  await txDone(tx);
+  return record;
+}
+
+export async function deleteTrip(id) {
+  const db = await openDB();
+  const tx = db.transaction(STORE_TRIPS, 'readwrite');
+  tx.objectStore(STORE_TRIPS).delete(id);
+  await txDone(tx);
+}
+
 // Backup & Restore JSON
 export async function exportBackup() {
-  const [items, outfits, ootd] = await Promise.all([
+  const [items, outfits, ootd, trips] = await Promise.all([
     getAllItems(),
     getAllOutfits(),
-    getAllOOTD()
+    getAllOOTD(),
+    getAllTrips()
   ]);
   return {
     app: "Abuya's Closet",
-    backupVersion: 1,
+    backupVersion: 2,
     exportedAt: new Date().toISOString(),
     items,
     outfits,
-    ootd
+    ootd,
+    trips
   };
 }
 
@@ -249,15 +289,17 @@ export async function importBackup(data, mode = 'merge') {
     throw new Error('This file does not look like a valid Abuya\'s Closet backup.');
   }
   const db = await openDB();
-  const tx = db.transaction([STORE_ITEMS, STORE_OUTFITS, STORE_OOTD], 'readwrite');
+  const tx = db.transaction([STORE_ITEMS, STORE_OUTFITS, STORE_OOTD, STORE_TRIPS], 'readwrite');
   const itemStore = tx.objectStore(STORE_ITEMS);
   const outfitStore = tx.objectStore(STORE_OUTFITS);
   const ootdStore = tx.objectStore(STORE_OOTD);
+  const tripStore = tx.objectStore(STORE_TRIPS);
 
   if (mode === 'replace') {
     itemStore.clear();
     outfitStore.clear();
     ootdStore.clear();
+    tripStore.clear();
   }
 
   for (const item of data.items) {
@@ -273,11 +315,17 @@ export async function importBackup(data, mode = 'merge') {
       if (entry && entry.id) ootdStore.put(entry);
     }
   }
+  if (Array.isArray(data.trips)) {
+    for (const trip of data.trips) {
+      if (trip && trip.id) tripStore.put(trip);
+    }
+  }
   await txDone(tx);
   return {
     items: data.items.length,
     outfits: Array.isArray(data.outfits) ? data.outfits.length : 0,
-    ootd: Array.isArray(data.ootd) ? data.ootd.length : 0
+    ootd: Array.isArray(data.ootd) ? data.ootd.length : 0,
+    trips: Array.isArray(data.trips) ? data.trips.length : 0
   };
 }
 

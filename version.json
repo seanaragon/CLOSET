@@ -1,9 +1,10 @@
 {
-  "version": "1.8.1",
-  "title": "Strawberry Logo",
+  "version": "1.9.0",
+  "title": "Trip Packing Checklist",
   "date": "2026-12-25",
   "notes": [
-    "Removed the 'Strawberry' word while keeping the glossy strawberry logo & app icon",
-    "Added icon cache-busting so phones pick up the new strawberry Home Screen icon"
+    "New Packing tab inside Looks for trip checklists",
+    "Auto-Fill Capsule picks a compact mix-and-match packing list from your closet",
+    "Tap items to check them off with a live progress bar"
   ]
 }

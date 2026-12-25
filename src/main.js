@@ -4,16 +4,19 @@ import {
   deleteDiaryEntry,
   deleteItem,
   deleteOutfit,
+  deleteTrip,
   getAllItems,
   getAllOOTD,
   getAllOutfits,
+  getAllTrips,
   getLocalDateKey,
   getPrefs,
   loadSampleItems,
   logOOTD,
   saveDiaryEntry,
   saveItem,
-  saveOutfit
+  saveOutfit,
+  saveTrip
 } from './db.js';
 import { applyTheme } from './theme.js';
 import { openAddModal } from './ui/add-modal.js';
@@ -23,7 +26,7 @@ import { openLookViewerModal, openSettingsModal, renderLookbookView } from './ui
 import { renderOutfitView } from './ui/outfit-view.js';
 import { renderStylistView } from './ui/stylist-view.js';
 
-const APP_VERSION = '1.8.1';
+const APP_VERSION = '1.9.0';
 applyTheme();
 const TAB_ORDER = ['closet', 'outfit', 'stylist', 'lookbook'];
 
@@ -32,6 +35,8 @@ const state = {
   items: [],
   outfits: [],
   ootd: [],
+  trips: [],
+  activeTripId: null,
   closetZone: 'hanging',
   hangingFilter: 'all',
   hangingView: 'rack',
@@ -193,14 +198,16 @@ function renderAllPages() {
 }
 
 async function refreshData() {
-  const [items, outfits, ootd] = await Promise.all([
+  const [items, outfits, ootd, trips] = await Promise.all([
     getAllItems(),
     getAllOutfits(),
-    getAllOOTD()
+    getAllOOTD(),
+    getAllTrips()
   ]);
   state.items = items;
   state.outfits = outfits;
   state.ootd = ootd;
+  state.trips = trips;
   renderAllPages();
 }
 
@@ -276,6 +283,18 @@ const ctx = {
     await deleteDiaryEntry(dateStr);
     await refreshData();
     toast('Diary entry removed');
+  },
+  async saveTrip(trip) {
+    const saved = await saveTrip(trip);
+    state.activeTripId = saved.id;
+    await refreshData();
+    return saved;
+  },
+  async removeTrip(id) {
+    await deleteTrip(id);
+    if (state.activeTripId === id) state.activeTripId = null;
+    await refreshData();
+    toast('Trip deleted');
   },
   styleThisPiece(itemId) {
     state.stylistAnchorId = itemId;

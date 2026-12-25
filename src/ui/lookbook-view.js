@@ -6,6 +6,7 @@ import { exportOutfitCard } from '../share-card.js';
 import { getTheme, saveTheme, THEME_PRESETS } from '../theme.js';
 import { openDiaryEntryModal, renderCalendarView } from './calendar-view.js';
 import { openItemDetailModal } from './closet-view.js';
+import { renderPackingView } from './packing-view.js';
 
 function esc(str = '') {
   return String(str).replace(/[&<>"']/g, (c) => ({
@@ -24,9 +25,10 @@ export function renderLookbookView(container, ctx) {
   const filtered = filterOcc === 'all' ? outfits : outfits.filter((o) => o.occasion === filterOcc);
 
   container.innerHTML = `
-    <div class="seg-tabs" style="margin-bottom:12px;">
+    <div class="seg-tabs seg-tabs-3" style="margin-bottom:12px;">
       <button class="seg-tab ${state.looksSubTab === 'looks' ? 'active' : ''}" data-looks-sub="looks" type="button">Looks</button>
       <button class="seg-tab ${state.looksSubTab === 'calendar' ? 'active' : ''}" data-looks-sub="calendar" type="button">Calendar</button>
+      <button class="seg-tab ${state.looksSubTab === 'packing' ? 'active' : ''}" data-looks-sub="packing" type="button">Packing</button>
     </div>
     <div id="looksSubContainer"></div>
   `;
@@ -41,6 +43,10 @@ export function renderLookbookView(container, ctx) {
   const subEl = container.querySelector('#looksSubContainer');
   if (state.looksSubTab === 'calendar') {
     renderCalendarView(subEl, ctx);
+    return;
+  }
+  if (state.looksSubTab === 'packing') {
+    renderPackingView(subEl, ctx);
     return;
   }
 
