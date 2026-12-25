@@ -114,12 +114,39 @@ export function renderLookbookView(container, ctx) {
   const itemsById = new Map((state.items || []).map((i) => [i.id, i]));
   const outfits = state.outfits || [];
   const ootd = state.ootd || [];
+  const lastWornByLookId = new Map();
+  for (const e of ootd) {
+    if (e.status === 'pending' || !e.outfitId || !e.date) continue;
+    const prev = lastWornByLookId.get(e.outfitId);
+    if (!prev || String(e.date).localeCompare(String(prev)) > 0) {
+      lastWornByLookId.set(e.outfitId, e.date);
+    }
+  }
+
   const filterOcc = state.lookFilter || 'all';
-  const filtered = filterOcc === 'all'
+  const baseFiltered = filterOcc === 'all'
     ? outfits
     : filterOcc === 'pending'
       ? outfits.filter((o) => !!o.pendingDate)
       : outfits.filter((o) => o.occasion === filterOcc);
+
+  const lookRank = (l) => (l.pendingDate ? 0 : lastWornByLookId.has(l.id) ? 1 : 2);
+  const filtered = [...baseFiltered].sort((a, b) => {
+    const ra = lookRank(a);
+    const rb = lookRank(b);
+    if (ra !== rb) return ra - rb;
+    if (ra === 0) return String(a.pendingDate).localeCompare(String(b.pendingDate));
+    if (ra === 1) return String(lastWornByLookId.get(b.id)).localeCompare(String(lastWornByLookId.get(a.id)));
+    return (b.createdAt || 0) - (a.createdAt || 0);
+  });
+
+  const diaryStripEntries = [...ootd].sort((a, b) => {
+    const pa = a.status === 'pending' ? 0 : 1;
+    const pb = b.status === 'pending' ? 0 : 1;
+    if (pa !== pb) return pa - pb;
+    if (pa === 0) return String(a.date || '').localeCompare(String(b.date || ''));
+    return String(b.date || '').localeCompare(String(a.date || ''));
+  });
 
   container.innerHTML = `
     <div class="seg-tabs seg-tabs-3" style="margin-bottom:12px;">
@@ -156,7 +183,7 @@ export function renderLookbookView(container, ctx) {
     ${ootd.length ? `
       <div class="field-label" style="margin-top:6px;">Recent Diary</div>
       <div class="ootd-strip">
-        ${ootd.slice(0, 7).map((entry) => `
+        ${diaryStripEntries.slice(0, 7).map((entry) => `
           <button class="ootd-chip" data-jump-date="${esc(entry.date)}" type="button" style="text-align:left;">
             <strong style="display:flex;align-items:center;gap:5px;">
               <span class="pending-dot ${entry.status === 'pending' ? '' : 'is-worn-dot'}"></span>
@@ -188,7 +215,11 @@ export function renderLookbookView(container, ctx) {
                     <h3 class="look-name">${esc(look.name)}</h3>
                     <div class="look-occasion" style="text-transform:capitalize;">${esc(look.occasion || 'saved')} · ${lookItems.length} pieces</div>
                   </button>
-                  ${look.pendingDate ? `<span class="pending-badge" style="margin:0;flex-shrink:0;"><span class="pending-dot"></span>${esc(formatShortDate(look.pendingDate))}</span>` : ''}
+                  ${look.pendingDate
+                    ? `<span class="pending-badge" style="margin:0;flex-shrink:0;"><span class="pending-dot"></span>${esc(formatShortDate(look.pendingDate))}</span>`
+                    : lastWornByLookId.has(look.id)
+                      ? `<span class="worn-badge" style="margin:0;flex-shrink:0;"><span class="pending-dot is-worn-dot"></span>${esc(formatShortDate(lastWornByLookId.get(look.id)))}</span>`
+                      : ''}
                 </div>
                 <button class="look-collage" data-view-look="${esc(look.id)}" type="button" aria-label="View ${esc(look.name)}">
                   ${lookItems.slice(0, 5).map((it) => `<img src="${esc(it.image)}" alt="${esc(it.name)}">`).join('')}

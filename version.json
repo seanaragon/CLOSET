@@ -1,10 +1,10 @@
 {
-  "version": "1.14.1",
-  "title": "Look Card Polish",
+  "version": "1.14.2",
+  "title": "Smart Look Sorting",
   "date": "2026-12-25",
   "notes": [
-    "Wide rectangular Lookbook cards for easier viewing",
-    "Moved delete (✕) button cleanly to the upper-left corner",
-    "Spacious single-row actions: Wore Today, Plan / Pending, Share, and Edit"
+    "All Looks now sorts Pending first (soonest date first), then Worn (most recent first), then saved looks",
+    "Worn looks display a soft-pink last-worn date badge beside their title",
+    "Recent Diary strip prioritizes upcoming Pending looks first"
   ]
 }
