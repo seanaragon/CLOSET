@@ -2,9 +2,9 @@
 
 const HANGING_CATS = ['tops', 'jackets', 'dresses'];
 const DRAWER_CATS = [
-  { key: 'pants', label: 'Pants Drawer', icon: '👖' },
-  { key: 'shorts', label: 'Shorts Drawer', icon: '🩳' },
-  { key: 'skirts', label: 'Skirts Drawer', icon: '🎀' }
+  { key: 'pants', label: 'Pants', icon: 'icon-zone-drawers' },
+  { key: 'shorts', label: 'Shorts', icon: 'icon-zone-drawers' },
+  { key: 'skirts', label: 'Skirts', icon: 'icon-zone-drawers' }
 ];
 
 function esc(str = '') {
@@ -42,12 +42,14 @@ export function renderClosetView(container, ctx) {
   if (items.length === 0) {
     bodyHtml = `
       <div class="scallop-card empty-closet">
-        <svg class="empty-bow" viewBox="0 0 80 48"><use href="#icon-bow"/></svg>
-        <h2 class="section-heading">Your Armoire Awaits</h2>
-        <p class="section-sub">Create clean flat-lays in Gemini and hang your favorite pieces inside, or peek at a sample Strawberry Rococo wardrobe.</p>
+        <div class="empty-icon-bubble">
+          <svg viewBox="0 0 24 24"><use href="#icon-zone-hanging"/></svg>
+        </div>
+        <h2 class="section-heading">Your Closet Awaits</h2>
+        <p class="section-sub">Create clean flat-lays in Gemini and save your favorite pieces, or explore a curated sample wardrobe.</p>
         <div class="empty-actions">
-          <button class="btn-primary btn-full" id="emptyAddBtn" type="button">Add Your First Piece ✨</button>
-          <button class="btn-secondary btn-full" id="emptySampleBtn" type="button">Try Sample Wardrobe 🎀</button>
+          <button class="btn-primary btn-full" id="emptyAddBtn" type="button">Add Your First Piece</button>
+          <button class="btn-secondary btn-full" id="emptySampleBtn" type="button">Try Sample Wardrobe</button>
         </div>
       </div>
     `;
@@ -55,20 +57,20 @@ export function renderClosetView(container, ctx) {
     const railCards = hangingItems.length
       ? hangingItems.map((item, idx) => `
           <div class="hanger-slot" style="--idx:${idx}">
-            <svg class="hanger-svg" viewBox="0 0 120 44"><use href="#icon-hanger"/></svg>
+            <svg class="hanger-svg" viewBox="0 0 120 38"><use href="#icon-hanger"/></svg>
             <button class="garment-card" data-item-id="${esc(item.id)}" type="button">
-              ${item.favorite ? '<span class="garment-fav-dot" aria-label="Favorite">♥</span>' : ''}
+              ${item.favorite ? '<svg class="garment-fav-dot" viewBox="0 0 24 24" aria-label="Favorite"><use href="#icon-heart-fill"/></svg>' : ''}
               <div class="garment-thumb"><img src="${esc(item.image)}" alt="${esc(item.name)}" loading="lazy"></div>
               <div class="garment-name">${esc(item.name)}</div>
               <div class="garment-meta">${esc(item.category)}</div>
             </button>
           </div>
         `).join('')
-      : `<div style="width:100%;padding:28px 12px;text-align:center;color:var(--berry-muted);font-size:12.5px;">No hanging pieces match this filter yet.</div>`;
+      : `<div style="width:100%;padding:28px 12px;text-align:center;color:var(--ink-tertiary);font-size:12.5px;">No hanging pieces match this filter yet.</div>`;
 
     const miniCards = hangingItems.map((item) => `
       <button class="closet-mini-card" data-item-id="${esc(item.id)}" type="button">
-        ${item.favorite ? '<span class="garment-fav-dot">♥</span>' : ''}
+        ${item.favorite ? '<svg class="garment-fav-dot" viewBox="0 0 24 24" aria-label="Favorite"><use href="#icon-heart-fill"/></svg>' : ''}
         <div class="garment-thumb"><img src="${esc(item.image)}" alt="${esc(item.name)}" loading="lazy"></div>
         <div class="garment-name">${esc(item.name)}</div>
       </button>
@@ -88,9 +90,7 @@ export function renderClosetView(container, ctx) {
           <div class="hanging-rod"></div>
           <div class="hanger-rail" id="hangerRail">${railCards}</div>
         </div>
-        <div style="text-align:center;font-size:10.5px;color:var(--gold-dark);letter-spacing:0.06em;">
-          Swipe gently along the rod to sway your hangers ✦
-        </div>
+        <div class="bay-hint">Swipe horizontally to browse &amp; sway hangers</div>
       </div>
       ${hangingItems.length ? `
         <div class="sub-grid-label">
@@ -111,11 +111,14 @@ export function renderClosetView(container, ctx) {
             <div class="drawer-unit ${isOpen ? 'is-open' : ''}" data-drawer="${d.key}">
               <button class="drawer-face" data-toggle-drawer="${d.key}" type="button">
                 <span class="drawer-face-left">
-                  <span style="font-size:18px;">${d.icon}</span>
+                  <span class="drawer-icon"><svg viewBox="0 0 24 24"><use href="#${d.icon}"/></svg></span>
                   <span class="drawer-label">${d.label}</span>
                   <span class="drawer-badge">${dItems.length}</span>
                 </span>
-                <span class="drawer-pull-handle">${isOpen ? 'Close' : 'Pull'} ✦</span>
+                <span class="drawer-handle-wrap">
+                  <span class="drawer-bar" aria-hidden="true"></span>
+                  <svg class="drawer-chevron" viewBox="0 0 24 24"><use href="#icon-chevron"/></svg>
+                </span>
               </button>
               <div class="drawer-interior-wrap">
                 <div class="drawer-interior">
@@ -124,13 +127,13 @@ export function renderClosetView(container, ctx) {
                       ? `<div class="closet-grid">
                           ${dItems.map((item) => `
                             <button class="closet-mini-card" data-item-id="${esc(item.id)}" type="button">
-                              ${item.favorite ? '<span class="garment-fav-dot">♥</span>' : ''}
+                              ${item.favorite ? '<svg class="garment-fav-dot" viewBox="0 0 24 24" aria-label="Favorite"><use href="#icon-heart-fill"/></svg>' : ''}
                               <div class="garment-thumb"><img src="${esc(item.image)}" alt="${esc(item.name)}" loading="lazy"></div>
                               <div class="garment-name">${esc(item.name)}</div>
                             </button>
                           `).join('')}
                         </div>`
-                      : `<div style="text-align:center;padding:14px 8px;color:var(--berry-muted);font-size:12px;">This ribbon drawer is empty — tap + to add ${d.key}.</div>`
+                      : `<div style="text-align:center;padding:16px 8px;color:var(--ink-tertiary);font-size:12px;">Empty drawer — tap + to add ${d.key}.</div>`
                     }
                   </div>
                 </div>
@@ -154,7 +157,7 @@ export function renderClosetView(container, ctx) {
                   <div class="shoe-shelf-items">
                     ${pair.map((item) => `
                       <button class="shoe-card" data-item-id="${esc(item.id)}" type="button">
-                        ${item.favorite ? '<span class="garment-fav-dot">♥</span>' : ''}
+                        ${item.favorite ? '<svg class="garment-fav-dot" viewBox="0 0 24 24" aria-label="Favorite"><use href="#icon-heart-fill"/></svg>' : ''}
                         <div class="garment-thumb"><img src="${esc(item.image)}" alt="${esc(item.name)}" loading="lazy"></div>
                         <div class="garment-name">${esc(item.name)}</div>
                         <div class="garment-meta">${esc((item.colors || []).join(' · '))}</div>
@@ -165,29 +168,29 @@ export function renderClosetView(container, ctx) {
                 </div>
               `).join('')}
             </div>`
-          : `<div style="text-align:center;padding:28px 10px;color:var(--berry-muted);font-size:12.5px;">No shoes on your boutique shelves yet.</div>`
+          : `<div style="text-align:center;padding:28px 10px;color:var(--ink-tertiary);font-size:12.5px;">No shoes added yet.</div>`
         }
       </div>
     `;
   } else if (zone === 'vanity') {
     bodyHtml = `
       <div class="vanity-box">
-        <div style="text-align:center;margin-bottom:10px;">
-          <div class="section-heading" style="font-size:20px;">Velvet Vanity Box</div>
-          <div class="section-sub" style="margin-bottom:0;">Bags, hair bows, pearls &amp; delicate charms</div>
+        <div style="text-align:center;margin-bottom:12px;">
+          <div class="section-heading" style="font-size:22px;">Vanity Organizer</div>
+          <div class="section-sub" style="margin-bottom:0;">Bags, bows, jewelry &amp; finishing touches</div>
         </div>
         ${accItems.length
           ? `<div class="vanity-grid">
               ${accItems.map((item) => `
                 <button class="vanity-slot" data-item-id="${esc(item.id)}" type="button">
-                  ${item.favorite ? '<span class="garment-fav-dot">♥</span>' : ''}
+                  ${item.favorite ? '<svg class="garment-fav-dot" viewBox="0 0 24 24" aria-label="Favorite"><use href="#icon-heart-fill"/></svg>' : ''}
                   <div class="garment-thumb"><img src="${esc(item.image)}" alt="${esc(item.name)}" loading="lazy"></div>
                   <div class="garment-name">${esc(item.name)}</div>
                   <div class="garment-meta">${esc((item.colors || []).join(' · '))}</div>
                 </button>
               `).join('')}
             </div>`
-          : `<div style="text-align:center;padding:24px 10px;color:var(--berry-muted);font-size:12.5px;">Add bags, jewelry, or satin bows to fill your velvet tray.</div>`
+          : `<div style="text-align:center;padding:24px 10px;color:var(--ink-tertiary);font-size:12.5px;">Add bags, jewelry, or accessories to organize them here.</div>`
         }
       </div>
     `;
@@ -196,19 +199,19 @@ export function renderClosetView(container, ctx) {
   container.innerHTML = `
     <div class="zone-tabs" role="tablist">
       <button class="zone-tab ${zone === 'hanging' ? 'active' : ''}" data-zone="hanging" type="button">
-        <span class="zone-emoji">👗</span>
+        <svg viewBox="0 0 24 24"><use href="#icon-zone-hanging"/></svg>
         <span>Hanging</span>
       </button>
       <button class="zone-tab ${zone === 'drawers' ? 'active' : ''}" data-zone="drawers" type="button">
-        <span class="zone-emoji">🎀</span>
+        <svg viewBox="0 0 24 24"><use href="#icon-zone-drawers"/></svg>
         <span>Drawers</span>
       </button>
       <button class="zone-tab ${zone === 'shoes' ? 'active' : ''}" data-zone="shoes" type="button">
-        <span class="zone-emoji">👠</span>
+        <svg viewBox="0 0 24 24"><use href="#icon-zone-shoes"/></svg>
         <span>Shoes</span>
       </button>
       <button class="zone-tab ${zone === 'vanity' ? 'active' : ''}" data-zone="vanity" type="button">
-        <span class="zone-emoji">👛</span>
+        <svg viewBox="0 0 24 24"><use href="#icon-zone-vanity"/></svg>
         <span>Vanity</span>
       </button>
     </div>
@@ -216,11 +219,11 @@ export function renderClosetView(container, ctx) {
     ${items.length ? `
       <div class="closet-toolbar">
         <div class="search-box">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/></svg>
-          <input id="closetSearchInput" type="search" placeholder="Search tops, blush, bow..." value="${esc(state.closetSearch || '')}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/></svg>
+          <input id="closetSearchInput" type="search" placeholder="Search tops, blush, bow…" value="${esc(state.closetSearch || '')}">
         </div>
         <button class="fav-toggle ${favOnly ? 'active' : ''}" id="favOnlyBtn" type="button" title="Favorites only" aria-label="Favorites only">
-          ${favOnly ? '♥' : '♡'}
+          <svg viewBox="0 0 24 24"><use href="#${favOnly ? 'icon-heart-fill' : 'icon-heart'}"/></svg>
         </button>
       </div>
     ` : ''}
@@ -273,11 +276,9 @@ export function renderClosetView(container, ctx) {
       if (state.openDrawers.has(key)) {
         state.openDrawers.delete(key);
         unit?.classList.remove('is-open');
-        btn.querySelector('.drawer-pull-handle').textContent = 'Pull ✦';
       } else {
         state.openDrawers.add(key);
         unit?.classList.add('is-open');
-        btn.querySelector('.drawer-pull-handle').textContent = 'Close ✦';
       }
     });
   });
@@ -333,9 +334,15 @@ export function openItemDetailModal(item, ctx) {
             Worn ${item.wearCount || 0} time${(item.wearCount || 0) === 1 ? '' : 's'}${item.lastWorn ? ` · Last worn ${esc(item.lastWorn)}` : ''}
           </p>
 
-          <button class="btn-primary btn-full" id="detailStyleBtn" style="margin-top:12px;" type="button">Style This Piece ✨</button>
+          <button class="btn-primary btn-full" id="detailStyleBtn" style="margin-top:14px;" type="button">
+            <svg viewBox="0 0 24 24"><use href="#icon-sparkle"/></svg>
+            Style This Piece
+          </button>
           <div class="detail-actions">
-            <button class="btn-secondary" id="detailFavBtn" type="button">${item.favorite ? '♥ Favorited' : '♡ Favorite'}</button>
+            <button class="btn-secondary" id="detailFavBtn" type="button">
+              <svg viewBox="0 0 24 24"><use href="#${item.favorite ? 'icon-heart-fill' : 'icon-heart'}"/></svg>
+              ${item.favorite ? 'Favorited' : 'Favorite'}
+            </button>
             <button class="btn-secondary" id="detailEditBtn" type="button">Edit Details</button>
           </div>
           <div style="margin-top:12px;text-align:center;">

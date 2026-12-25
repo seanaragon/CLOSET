@@ -17,7 +17,7 @@ import { openSettingsModal, renderLookbookView } from './ui/lookbook-view.js';
 import { renderOutfitView } from './ui/outfit-view.js';
 import { renderStylistView } from './ui/stylist-view.js';
 
-const APP_VERSION = '1.0.0';
+const APP_VERSION = '1.1.0';
 
 const state = {
   tab: 'closet',

@@ -5,10 +5,10 @@ import { generateRecommendations } from '../stylist.js';
 
 const VIBES = ['any', 'cafe', 'date', 'casual', 'dressy', 'office', 'cozy'];
 const WEATHERS = [
-  { key: 'warm', label: 'Warm ☀️' },
-  { key: 'breezy', label: 'Breezy 🎀' },
-  { key: 'cool', label: 'Cool 🧣' },
-  { key: 'rainy', label: 'Rainy 🌧' }
+  { key: 'warm', label: 'Warm', icon: 'icon-sun' },
+  { key: 'breezy', label: 'Breezy', icon: 'icon-wind' },
+  { key: 'cool', label: 'Cool', icon: 'icon-cloud' },
+  { key: 'rainy', label: 'Rainy', icon: 'icon-rain' }
 ];
 
 function esc(str = '') {
@@ -29,12 +29,14 @@ export function renderStylistView(container, ctx) {
   if (items.length < 2) {
     container.innerHTML = `
       <div class="scallop-card empty-closet">
-        <svg class="empty-bow" viewBox="0 0 80 48"><use href="#icon-bow"/></svg>
+        <div class="empty-icon-bubble">
+          <svg viewBox="0 0 24 24"><use href="#icon-sparkle"/></svg>
+        </div>
         <h2 class="section-heading">Meet Your Personal Stylist</h2>
-        <p class="section-sub">Add a couple of outfits to your closet (or load our sample pieces) and I’ll curate cute combinations for any mood or weather.</p>
+        <p class="section-sub">Add a couple of pieces to your closet (or load our sample wardrobe) to unlock tailored outfit combinations.</p>
         <div class="empty-actions">
-          <button class="btn-primary btn-full" id="stylistAddBtn" type="button">Add Piece ✨</button>
-          <button class="btn-secondary btn-full" id="stylistSampleBtn" type="button">Try Sample Wardrobe 🎀</button>
+          <button class="btn-primary btn-full" id="stylistAddBtn" type="button">Add Piece</button>
+          <button class="btn-secondary btn-full" id="stylistSampleBtn" type="button">Try Sample Wardrobe</button>
         </div>
       </div>
     `;
@@ -70,25 +72,29 @@ export function renderStylistView(container, ctx) {
       </div>
 
       <div class="field-label">Weather</div>
-      <div class="pill-row" style="margin-bottom:10px;">
+      <div class="pill-row" style="margin-bottom:12px;">
         ${WEATHERS.map((w) => `
-          <button class="chip ${state.stylistWeather === w.key ? 'active' : ''}" data-sweather="${w.key}" type="button">${w.label}</button>
+          <button class="chip ${state.stylistWeather === w.key ? 'active' : ''}" data-sweather="${w.key}" type="button">
+            <svg viewBox="0 0 24 24"><use href="#${w.icon}"/></svg>
+            ${w.label}
+          </button>
         `).join('')}
       </div>
 
       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
         ${anchorItem
           ? `<button class="chip active" id="clearAnchorBtn" type="button">Styling: ${esc(anchorItem.name)} ✕</button>`
-          : `<button class="btn-secondary btn-sm" id="pickAnchorBtn" type="button">Style Around One Piece…</button>`
+          : `<button class="btn-secondary btn-sm" id="pickAnchorBtn" type="button">Style One Piece…</button>`
         }
         <button class="btn-primary btn-sm" id="askGeminiBtn" type="button" ${state.geminiBusy ? 'disabled' : ''}>
-          ${state.geminiBusy ? 'Asking Gemini…' : 'Ask Gemini ✨'}
+          <svg viewBox="0 0 24 24"><use href="#icon-sparkle"/></svg>
+          ${state.geminiBusy ? 'Thinking…' : 'Ask Gemini'}
         </button>
       </div>
       ${state.geminiRecs?.length ? `
-        <div style="margin-top:8px;display:flex;align-items:center;justify-content:space-between;font-size:11px;color:var(--gold-dark);">
-          <span>Showing Gemini Stylist picks ✨</span>
-          <button class="btn-ghost btn-sm" id="backToBuiltinBtn" type="button" style="padding:2px 6px;">Back to free stylist</button>
+        <div style="margin-top:8px;display:flex;align-items:center;justify-content:space-between;font-size:11.5px;color:var(--ink-secondary);">
+          <span>Showing Gemini Stylist picks</span>
+          <button class="btn-ghost btn-sm" id="backToBuiltinBtn" type="button" style="padding:2px 6px;">Back to built-in</button>
         </div>
       ` : ''}
     </div>
@@ -104,14 +110,14 @@ export function renderStylistView(container, ctx) {
               ${rec.items.map((it) => `
                 <div class="rec-piece-tile">
                   <img src="${esc(it.image)}" alt="${esc(it.name)}">
-                  <div style="font-size:9.5px;color:var(--berry-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(it.name)}</div>
+                  <div style="font-size:10px;color:var(--ink-tertiary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(it.name)}</div>
                 </div>
               `).join('')}
             </div>
-            <p class="rec-note">“${esc(rec.note)}”</p>
+            <p class="rec-note">${esc(rec.note)}</p>
             <div class="rec-actions">
               <button class="btn-secondary btn-sm" data-open-builder="${idx}" type="button" style="flex:1;">Open in Builder</button>
-              <button class="btn-primary btn-sm" data-save-rec="${idx}" type="button" style="flex:1;">Save Look 💕</button>
+              <button class="btn-primary btn-sm" data-save-rec="${idx}" type="button" style="flex:1;">Save Look</button>
             </div>
           </div>
         `).join('')

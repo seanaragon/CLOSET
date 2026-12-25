@@ -29,7 +29,7 @@ export function renderLookbookView(container, ctx) {
         ${ootd.slice(0, 7).map((entry) => `
           <div class="ootd-chip">
             <strong>${esc(entry.date)}</strong>
-            <span>🎀 ${esc(entry.outfitName)}</span>
+            <span>${esc(entry.outfitName)}</span>
           </div>
         `).join('')}
       </div>
@@ -55,18 +55,20 @@ export function renderLookbookView(container, ctx) {
                 <h3 class="look-name">${esc(look.name)}</h3>
                 <div class="look-occasion" style="text-transform:capitalize;">${esc(look.occasion || 'saved')} · ${lookItems.length} pieces</div>
                 <div class="look-actions">
-                  <button class="btn-primary btn-sm" data-wore="${esc(look.id)}" type="button" style="flex:1;padding:6px 8px;font-size:11px;">Wore Today 🎀</button>
-                  <button class="btn-secondary btn-sm" data-open-look="${esc(look.id)}" type="button" style="padding:6px 9px;font-size:11px;">Edit</button>
-                  <button class="btn-ghost btn-sm" data-del-look="${esc(look.id)}" type="button" style="padding:4px 7px;font-size:11px;color:var(--berry-muted);" title="Delete look">✕</button>
+                  <button class="btn-primary btn-sm" data-wore="${esc(look.id)}" type="button" style="flex:1;padding:6px 10px;font-size:11px;">Wore Today</button>
+                  <button class="btn-secondary btn-sm" data-open-look="${esc(look.id)}" type="button" style="padding:6px 10px;font-size:11px;">Edit</button>
+                  <button class="btn-ghost btn-sm" data-del-look="${esc(look.id)}" type="button" style="padding:4px 7px;font-size:11px;color:var(--ink-tertiary);" title="Delete look">✕</button>
                 </div>
               </div>
             `;
           }).join('')}
         </div>`
       : `<div class="scallop-card empty-closet">
-          <svg class="empty-bow" viewBox="0 0 80 48"><use href="#icon-bow"/></svg>
+          <div class="empty-icon-bubble">
+            <svg viewBox="0 0 24 24"><use href="#icon-heart"/></svg>
+          </div>
           <h3 class="section-heading">No Saved Looks Yet</h3>
-          <p class="section-sub">Compose an outfit in the Outfits tab or save a suggestion from your Stylist!</p>
+          <p class="section-sub">Compose an outfit in the Outfits tab or save a suggestion from your Stylist.</p>
         </div>`
     }
   `;
@@ -197,7 +199,7 @@ export function openSettingsModal(ctx) {
             <h3>App Version &amp; Updates</h3>
             <p class="settings-note">Running <strong>v${esc(ctx.appVersion)}</strong> · Strawberry Rococo Edition.<br>Whenever a new version is pushed to GitHub, a pop-up invites you to update safely.</p>
             <div class="settings-btn-row">
-              <button class="btn-primary btn-sm" id="checkUpdateBtn" type="button">Check for Updates ✨</button>
+              <button class="btn-primary btn-sm" id="checkUpdateBtn" type="button">Check for Updates</button>
             </div>
           </div>
         `;

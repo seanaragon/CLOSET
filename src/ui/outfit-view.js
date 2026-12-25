@@ -29,12 +29,14 @@ export function renderOutfitView(container, ctx) {
   if (items.length < 2) {
     container.innerHTML = `
       <div class="scallop-card empty-closet">
-        <svg class="empty-bow" viewBox="0 0 80 48"><use href="#icon-bow"/></svg>
+        <div class="empty-icon-bubble">
+          <svg viewBox="0 0 24 24"><use href="#icon-shuffle"/></svg>
+        </div>
         <h2 class="section-heading">Add a Few Pieces First</h2>
-        <p class="section-sub">Once you have at least 2 items in your closet, you can mix &amp; match outfits or collage them on the vanity moodboard.</p>
+        <p class="section-sub">Once you have at least 2 items in your closet, you can mix &amp; match outfits or collage them on the moodboard canvas.</p>
         <div class="empty-actions">
-          <button class="btn-primary btn-full" id="outfitAddBtn" type="button">Add Piece ✨</button>
-          <button class="btn-secondary btn-full" id="outfitSampleBtn" type="button">Try Sample Wardrobe 🎀</button>
+          <button class="btn-primary btn-full" id="outfitAddBtn" type="button">Add Piece</button>
+          <button class="btn-secondary btn-full" id="outfitSampleBtn" type="button">Try Sample Wardrobe</button>
         </div>
       </div>
     `;
@@ -104,7 +106,7 @@ export function renderOutfitView(container, ctx) {
                 `).join('')}
               </div>
             </div>
-            <button class="btn-primary btn-full" id="confirmSaveLookBtn" type="button">Save Look 💕</button>
+            <button class="btn-primary btn-full" id="confirmSaveLookBtn" type="button">Save Look</button>
           `;
           bodyEl.querySelector('#lookNameInput').addEventListener('input', (e) => { lookName = e.target.value; });
           bodyEl.querySelectorAll('[data-occ]').forEach((b) => {
@@ -147,18 +149,24 @@ export function renderOutfitView(container, ctx) {
       </div>
 
       <div class="outfit-controls-row">
-        <button class="btn-secondary btn-sm" id="shuffleRackBtn" type="button">Shuffle 🎲</button>
-        <button class="btn-secondary btn-sm" id="smartFillBtn" type="button">Smart Fill ✨</button>
-        <button class="btn-primary btn-sm" id="saveRackBtn" type="button">Save Look 💕</button>
+        <button class="btn-secondary btn-sm" id="shuffleRackBtn" type="button">
+          <svg viewBox="0 0 24 24"><use href="#icon-shuffle"/></svg>
+          Shuffle
+        </button>
+        <button class="btn-secondary btn-sm" id="smartFillBtn" type="button">
+          <svg viewBox="0 0 24 24"><use href="#icon-sparkle"/></svg>
+          Smart Fill
+        </button>
+        <button class="btn-primary btn-sm" id="saveRackBtn" type="button">Save Look</button>
       </div>
 
       <div class="rack-list">
         ${RACK_SLOTS.map((slot) => {
           if (slot.key === 'bottom' && topIsDress) {
             return `
-              <div class="rack-row" style="opacity:0.65;">
-                <span style="text-align:center;">🎀</span>
-                <div style="font-size:12px;color:var(--berry-muted);">Dress selected — bottoms tucked away automatically</div>
+              <div class="rack-row" style="opacity:0.72;">
+                <svg viewBox="0 0 24 24" width="16" height="16" style="margin:auto;color:var(--rose);"><use href="#icon-sparkle"/></svg>
+                <div style="font-size:12px;color:var(--ink-secondary);">Dress selected — bottoms hidden automatically</div>
                 <span></span>
               </div>
             `;
@@ -175,13 +183,14 @@ export function renderOutfitView(container, ctx) {
               <button class="rack-arrow" data-step="-1" data-slot="${slot.key}" type="button" aria-label="Previous ${slot.label}">‹</button>
               <div class="rack-center">
                 <div class="rack-thumb">
-                  ${currItem ? `<img src="${esc(currItem.image)}" alt="${esc(currItem.name)}">` : `<span style="font-size:11px;color:var(--berry-muted);">None</span>`}
+                  ${currItem ? `<img src="${esc(currItem.image)}" alt="${esc(currItem.name)}">` : `<span style="font-size:11px;color:var(--ink-tertiary);">None</span>`}
                 </div>
                 <div class="rack-info">
                   <div class="rack-slot-name">${slot.label}</div>
                   <div class="rack-item-name">${currItem ? esc(currItem.name) : 'Skip this layer'}</div>
                 </div>
                 <button class="lock-btn ${locked ? 'active' : ''}" data-lock="${slot.key}" type="button">
+                  <svg viewBox="0 0 24 24"><use href="#icon-lock"/></svg>
                   ${locked ? 'Locked' : 'Lock'}
                 </button>
               </div>
@@ -299,9 +308,9 @@ export function renderOutfitView(container, ctx) {
       ` : ''}
 
       <div class="outfit-controls-row">
-        <button class="btn-secondary btn-sm" id="canvasAddPieceBtn" type="button">+ Add Piece</button>
+        <button class="btn-secondary btn-sm" id="canvasAddPieceBtn" type="button">+ Piece</button>
         <button class="btn-secondary btn-sm" id="canvasResetBtn" type="button">From Rack</button>
-        <button class="btn-primary btn-sm" id="canvasSaveBtn" type="button">Save Look 💕</button>
+        <button class="btn-primary btn-sm" id="canvasSaveBtn" type="button">Save Look</button>
       </div>
     `;
 

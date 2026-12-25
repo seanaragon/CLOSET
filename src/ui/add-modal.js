@@ -94,29 +94,32 @@ export function openAddModal(ctx, existingItem = null) {
         bodyEl.innerHTML = `
           ${!isEdit ? `
             <div class="seg-tabs">
-              <button class="seg-tab ${tab === 'upload' ? 'active' : ''}" data-add-tab="upload" type="button">Upload Flat-Lay (Free)</button>
-              <button class="seg-tab ${tab === 'gemini' ? 'active' : ''}" data-add-tab="gemini" type="button">Gemini Studio ✨</button>
+              <button class="seg-tab ${tab === 'upload' ? 'active' : ''}" data-add-tab="upload" type="button">Upload (Free)</button>
+              <button class="seg-tab ${tab === 'gemini' ? 'active' : ''}" data-add-tab="gemini" type="button">Gemini Studio</button>
             </div>
           ` : ''}
 
           ${!isEdit && tab === 'upload' ? `
             <div class="prompt-card">
-              <p><strong>Free Gemini Tip:</strong> Copy this prompt, paste it + your photo in the Gemini app, then upload the flat-lay right below!</p>
+              <p><strong>Free Gemini workflow:</strong> Copy this prompt, paste it with your photo in the Gemini app, then upload the clean flat-lay below.</p>
               <div class="prompt-actions">
-                <button class="btn-secondary btn-sm" id="copyPromptBtn" type="button">Copy Magic Prompt ✨</button>
+                <button class="btn-secondary btn-sm" id="copyPromptBtn" type="button">
+                  <svg viewBox="0 0 24 24"><use href="#icon-copy"/></svg>
+                  Copy Prompt
+                </button>
                 <a class="btn-ghost btn-sm" href="https://gemini.google.com/app" target="_blank" rel="noopener" style="text-decoration:none;">Open Gemini ↗</a>
               </div>
-              <details style="margin-top:8px;font-size:11px;color:var(--berry-muted);">
+              <details style="margin-top:8px;font-size:11.5px;color:var(--ink-tertiary);">
                 <summary style="cursor:pointer;">View prompt text</summary>
-                <div style="margin-top:5px;padding:7px;border-radius:10px;background:#FFF7FA;">${esc(FLAT_LAY_PROMPT)}</div>
+                <div style="margin-top:6px;padding:9px;border-radius:12px;background:rgba(58,35,46,0.04);">${esc(FLAT_LAY_PROMPT)}</div>
               </details>
             </div>
 
             <label class="upload-zone">
               <input type="file" id="flatLayInput" accept="image/*">
-              <span style="font-size:20px;">📸</span>
+              <svg viewBox="0 0 24 24"><use href="#icon-upload"/></svg>
               <span>${rawSrc ? 'Tap to replace flat-lay image' : 'Upload Flat-Lay Photo'}</span>
-              <span style="font-size:11px;font-weight:500;color:var(--berry-muted);">White backgrounds are removed automatically</span>
+              <span style="font-size:11.5px;font-weight:500;color:var(--ink-tertiary);">White backgrounds are removed automatically</span>
             </label>
           ` : ''}
 
@@ -132,9 +135,9 @@ export function openAddModal(ctx, existingItem = null) {
             ` : `
               <label class="upload-zone">
                 <input type="file" id="geminiRawInput" accept="image/*">
-                <span style="font-size:20px;">🪄</span>
-                <span>${geminiRawInput ? 'Replace raw clothing photo' : 'Snap or upload messy photo'}</span>
-                <span style="font-size:11px;font-weight:500;color:var(--berry-muted);">Uses your personal Gemini key saved on this device</span>
+                <svg viewBox="0 0 24 24"><use href="#icon-camera"/></svg>
+                <span>${geminiRawInput ? 'Replace raw clothing photo' : 'Snap or upload clothing photo'}</span>
+                <span style="font-size:11.5px;font-weight:500;color:var(--ink-tertiary);">Uses your personal Gemini key on this device</span>
               </label>
 
               ${geminiError ? `<div class="status-note is-error">${esc(geminiError)}</div>` : ''}
@@ -144,7 +147,7 @@ export function openAddModal(ctx, existingItem = null) {
                   <img src="${esc(geminiRawInput)}" alt="Source garment">
                 </div>
                 <button class="btn-primary btn-full" id="runGeminiGenBtn" type="button" ${geminiBusy ? 'disabled' : ''} style="margin-bottom:12px;">
-                  ${geminiBusy ? 'Creating studio flat-lay… ✨' : 'Generate Flat-Lay with Gemini ✨'}
+                  ${geminiBusy ? 'Creating studio flat-lay…' : 'Generate Flat-Lay with Gemini'}
                 </button>
               ` : ''}
 
@@ -153,8 +156,8 @@ export function openAddModal(ctx, existingItem = null) {
                   <img src="${esc(geminiGenerated)}" alt="Generated flat-lay">
                 </div>
                 <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">
-                  <button class="btn-primary btn-sm" id="keepGeminiBtn" type="button">Looks Right! Keep ✨</button>
-                  <button class="btn-secondary btn-sm" id="regenGeminiBtn" type="button" ${geminiBusy ? 'disabled' : ''}>${geminiBusy ? 'Retrying…' : 'Try Again ↻'}</button>
+                  <button class="btn-primary btn-sm" id="keepGeminiBtn" type="button">Keep Image</button>
+                  <button class="btn-secondary btn-sm" id="regenGeminiBtn" type="button" ${geminiBusy ? 'disabled' : ''}>${geminiBusy ? 'Retrying…' : 'Try Again'}</button>
                 </div>
               ` : ''}
             `}
@@ -228,7 +231,7 @@ export function openAddModal(ctx, existingItem = null) {
           </div>
 
           <button class="btn-primary btn-full" id="saveItemBtn" type="button">
-            ${isEdit ? 'Save Changes 💕' : 'Hang in My Closet ✨'}
+            ${isEdit ? 'Save Changes' : 'Add to Closet'}
           </button>
         `;
 
