@@ -23,7 +23,7 @@ import { openLookViewerModal, openSettingsModal, renderLookbookView } from './ui
 import { renderOutfitView } from './ui/outfit-view.js';
 import { renderStylistView } from './ui/stylist-view.js';
 
-const APP_VERSION = '1.7.0';
+const APP_VERSION = '1.8.0';
 applyTheme();
 const TAB_ORDER = ['closet', 'outfit', 'stylist', 'lookbook'];
 
@@ -446,7 +446,7 @@ const updateApi = {
     }
 
     if (found) {
-      this.showPopup(this.remoteInfo || { version: 'New', notes: ['A newer version of Abuya\'s Closet is ready.'] });
+      this.showPopup(this.remoteInfo || { version: 'New', notes: ['A newer version of Strawberry Abuya\'s Closet is ready.'] });
       return true;
     }
     return manual ? false : false;

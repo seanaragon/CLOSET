@@ -1,10 +1,9 @@
 {
-  "version": "1.7.0",
-  "title": "OOTD Calendar & Diary",
+  "version": "1.8.0",
+  "title": "Strawberry Edition",
   "date": "2026-12-25",
   "notes": [
-    "New monthly OOTD Calendar & Photo Diary inside Looks",
-    "Take a photo with your camera or choose from Photos and attach your outfit",
-    "Track daily moods, notes, and see photo thumbnails right on each calendar day"
+    "Renamed to Strawberry Abuya's Closet across the header, entrance, and share cards",
+    "New glossy strawberry app logo & Home Screen icon"
   ]
 }

@@ -1,4 +1,4 @@
-// Dual-mode Gemini helper for Abuya's Closet
+// Dual-mode Gemini helper for Strawberry Abuya's Closet
 // Option 1 (Default, $0): Copy our curated flat-lay prompt -> paste in regular Gemini app -> upload winning image.
 // Option 2 (Optional): User pastes their own Google AI Studio key into Settings (stored ONLY on their iPhone).
 
@@ -145,7 +145,7 @@ export async function askGeminiStylist(items, filters = {}, apiKey) {
   }));
 
   const prompt = [
-    'You are a warm, chic coquette fashion stylist for "Abuya\'s Closet".',
+    'You are a warm, chic coquette fashion stylist for "Strawberry Abuya\'s Closet".',
     'ONLY use item IDs from the provided closet inventory.',
     `Occasion/vibe: ${filters.vibe || 'any'}. Weather: ${filters.weather || 'any'}.`,
     filters.anchorId ? `Must include item ID: ${filters.anchorId}.` : '',
@@ -182,7 +182,7 @@ export async function askGeminiStylist(items, filters = {}, apiKey) {
       return {
         title: entry.title || 'Boutique Pick',
         items: resolvedItems,
-        note: entry.note || 'Styled especially from Abuya\'s Closet.',
+        note: entry.note || 'Styled especially from Strawberry Abuya\'s Closet.',
         score: 96,
         source: 'gemini'
       };

@@ -115,14 +115,27 @@ svg use { pointer-events: none; }
   padding: 2px 4px 2px 0;
 }
 
+.brand-title-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.brand-strawberry {
+  width: 19px;
+  height: 19px;
+  flex-shrink: 0;
+}
+
 .brand-title {
   font-family: var(--font-display);
-  font-size: 25px;
+  font-size: 20.5px;
   font-weight: 600;
   font-style: italic;
   line-height: 1;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.02em;
   color: var(--ink);
+  white-space: nowrap;
 }
 
 .brand-sub {
@@ -443,10 +456,27 @@ svg use { pointer-events: none; }
   box-shadow: 0 18px 44px -22px rgba(29, 22, 26, 0.2);
 }
 
+.entrance-strawberry {
+  width: 44px;
+  height: 44px;
+  margin-bottom: 6px;
+  filter: drop-shadow(0 6px 10px rgba(214, 92, 134, 0.25));
+}
+
+.entrance-prefix {
+  font-family: var(--font-display);
+  font-size: 21px;
+  font-weight: 600;
+  font-style: italic;
+  line-height: 1;
+  color: var(--rose);
+  margin-bottom: 2px;
+}
+
 .entrance-title {
   margin: 0;
   font-family: var(--font-display);
-  font-size: 40px;
+  font-size: 38px;
   font-weight: 500;
   font-style: italic;
   line-height: 1;

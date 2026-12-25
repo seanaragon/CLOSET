@@ -3,13 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-  <meta name="description" content="Abuya's Closet — a minimal, swipeable modern wardrobe & AI stylist.">
+  <meta name="description" content="Strawberry Abuya's Closet — a minimal, swipeable modern wardrobe & AI stylist.">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="apple-mobile-web-app-title" content="Abuya's">
+  <meta name="apple-mobile-web-app-title" content="Strawberry">
   <meta name="theme-color" content="#FFFFFF">
-  <title>Abuya's Closet</title>
+  <title>Strawberry Abuya's Closet</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/png" href="icon-192.png">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -118,6 +118,24 @@
         <circle cx="9" cy="9.5" r="1.5" fill="currentColor"/>
         <path d="M4.5 17l4.5-4.5 3.5 3.5 2.5-2.5 4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
       </symbol>
+      <symbol id="icon-strawberry" viewBox="0 0 32 32">
+        <path d="M16 9.5 C16 6.8, 17.2 5, 19 4.2" fill="none" stroke="#5A8361" stroke-width="1.8" stroke-linecap="round"/>
+        <path d="M16 10 C9.5 9.8, 5.5 14, 6.8 20.5 C7.8 25.6, 12.2 29, 16 29.8 C19.8 29, 24.2 25.6, 25.2 20.5 C26.5 14, 22.5 9.8, 16 10Z" fill="#DF5C86" stroke="#AE355B" stroke-width="1.1"/>
+        <path d="M10.4 15.2 C9.9 17.6, 10.2 20.2, 11.6 22.4" fill="none" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round" opacity="0.48"/>
+        <g fill="#F8E2BC">
+          <circle cx="13" cy="17.2" r="0.9"/>
+          <circle cx="18.2" cy="17" r="0.9"/>
+          <circle cx="21.4" cy="19.5" r="0.85"/>
+          <circle cx="11.6" cy="21" r="0.85"/>
+          <circle cx="15.8" cy="21.2" r="0.9"/>
+          <circle cx="19.6" cy="22.8" r="0.85"/>
+          <circle cx="14.2" cy="24.8" r="0.85"/>
+          <circle cx="17.8" cy="25.2" r="0.85"/>
+        </g>
+        <path d="M16 10.4 C13.8 8.2, 9.6 8, 8 10 C10.4 11.8, 13.4 12, 16 11.2Z" fill="#85AF8C"/>
+        <path d="M16 10.4 C18.2 8.2, 22.4 8, 24 10 C21.6 11.8, 18.6 12, 16 11.2Z" fill="#85AF8C"/>
+        <path d="M16 9.8 C14.8 11.2, 14.6 12.8, 16 14.2 C17.4 12.8, 17.2 11.2, 16 9.8Z" fill="#689270"/>
+      </symbol>
       <symbol id="icon-calendar" viewBox="0 0 24 24">
         <rect x="3.5" y="5" width="17" height="15.5" rx="3" fill="none" stroke="currentColor" stroke-width="1.6"/>
         <path d="M8 3v4M16 3v4M3.5 10h17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
@@ -145,7 +163,10 @@
       <!-- Ultra-Clean Minimal Header -->
       <header class="app-header">
         <button class="brand-btn" id="closeDoorsBtn" type="button" title="Replay entrance">
-          <span class="brand-title">Abuya's Closet</span>
+          <span class="brand-title-row">
+            <svg class="brand-strawberry" viewBox="0 0 32 32" aria-hidden="true"><use href="#icon-strawberry"/></svg>
+            <span class="brand-title">Strawberry Abuya's Closet</span>
+          </span>
           <span class="brand-sub" id="itemCountLabel">Wardrobe</span>
         </button>
 
@@ -207,7 +228,7 @@
       </nav>
 
       <!-- Minimalist Modern Double Closet Doors Entrance -->
-      <div class="armoire-overlay" id="armoireOverlay" role="dialog" aria-label="Enter Abuya's Closet">
+      <div class="armoire-overlay" id="armoireOverlay" role="dialog" aria-label="Enter Strawberry Abuya's Closet">
         <div class="armoire-glow"></div>
         <div class="armoire-stage">
           <div class="armoire-casing-top"></div>
@@ -225,6 +246,8 @@
 
             <div class="armoire-center-clasp" id="armoirePlaque">
               <div class="door-title-block">
+                <svg class="entrance-strawberry" viewBox="0 0 32 32" aria-hidden="true"><use href="#icon-strawberry"/></svg>
+                <span class="entrance-prefix">Strawberry</span>
                 <h1 class="entrance-title">Abuya's Closet</h1>
                 <p class="entrance-caption">Private Wardrobe</p>
                 <button class="entrance-enter-btn" id="openArmoireBtn" type="button">Open</button>
