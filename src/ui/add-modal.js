@@ -100,27 +100,23 @@ export function openAddModal(ctx, existingItem = null) {
           ` : ''}
 
           ${!isEdit && tab === 'upload' ? `
-            <div class="prompt-card">
-              <p><strong>Free Gemini workflow:</strong> Copy this prompt, paste it with your photo in the Gemini app, then upload the clean flat-lay below.</p>
-              <div class="prompt-actions">
-                <button class="btn-secondary btn-sm" id="copyPromptBtn" type="button">
-                  <svg viewBox="0 0 24 24"><use href="#icon-copy"/></svg>
-                  Copy Prompt
-                </button>
-                <a class="btn-ghost btn-sm" href="https://gemini.google.com/app" target="_blank" rel="noopener" style="text-decoration:none;">Open Gemini ↗</a>
-              </div>
-              <details style="margin-top:8px;font-size:11.5px;color:var(--ink-tertiary);">
-                <summary style="cursor:pointer;">View prompt text</summary>
-                <div style="margin-top:6px;padding:9px;border-radius:12px;background:rgba(58,35,46,0.04);">${esc(FLAT_LAY_PROMPT)}</div>
-              </details>
-            </div>
-
             <label class="upload-zone">
               <input type="file" id="flatLayInput" accept="image/*">
               <svg viewBox="0 0 24 24"><use href="#icon-upload"/></svg>
-              <span>${rawSrc ? 'Tap to replace flat-lay image' : 'Upload Flat-Lay Photo'}</span>
-              <span style="font-size:11.5px;font-weight:500;color:var(--ink-tertiary);">White backgrounds are removed automatically</span>
+              <span>${rawSrc ? 'Tap to replace photo' : 'Upload Flat-Lay Photo'}</span>
+              <span style="font-size:11.5px;font-weight:500;color:var(--ink-tertiary);">White backgrounds trim automatically</span>
             </label>
+
+            <div class="compact-prompt-row">
+              <span>Need a clean photo?</span>
+              <span class="compact-prompt-actions">
+                <button class="btn-secondary btn-sm" id="copyPromptBtn" type="button" style="padding:5px 10px;font-size:11.5px;">
+                  <svg viewBox="0 0 24 24"><use href="#icon-copy"/></svg>
+                  Copy Prompt
+                </button>
+                <a class="btn-ghost btn-sm" href="https://gemini.google.com/app" target="_blank" rel="noopener" style="text-decoration:none;padding:5px 8px;font-size:11.5px;">Gemini ↗</a>
+              </span>
+            </div>
           ` : ''}
 
           ${!isEdit && tab === 'gemini' ? `
@@ -182,12 +178,12 @@ export function openAddModal(ctx, existingItem = null) {
           ` : ''}
 
           <div class="form-group">
-            <label class="field-label" for="itemNameInput">Piece Name</label>
-            <input class="text-input" id="itemNameInput" type="text" placeholder="e.g., Strawberry Lace Cardigan" value="${esc(name)}">
+            <label class="field-label" for="itemNameInput">Name</label>
+            <input class="text-input" id="itemNameInput" type="text" placeholder="e.g., Cream Tweed Cardigan" value="${esc(name)}">
           </div>
 
           <div class="form-group">
-            <span class="field-label">Closet Spot</span>
+            <span class="field-label">Category</span>
             <div class="pill-wrap">
               ${CATEGORIES.map((c) => `
                 <button class="chip ${category === c.key ? 'active' : ''}" data-cat="${c.key}" type="button">${c.label}</button>
@@ -195,40 +191,54 @@ export function openAddModal(ctx, existingItem = null) {
             </div>
           </div>
 
-          <div class="form-group">
-            <span class="field-label">Colors</span>
-            <div class="swatch-grid">
-              ${COLOR_OPTIONS.map((c) => `
-                <button class="swatch-btn ${colors.has(c.name) ? 'active' : ''}" data-color="${c.name}" type="button">
-                  <span class="swatch-dot" style="background:${c.hex};"></span>
-                  <span>${c.name}</span>
-                </button>
-              `).join('')}
-            </div>
-          </div>
+          <details class="details-drawer" ${isEdit ? 'open' : ''}>
+            <summary>
+              <span>More details <span style="font-weight:400;color:var(--ink-tertiary);">(auto-filled)</span></span>
+              <span class="details-summary-right">
+                ${Array.from(colors).slice(0, 3).map((cn) => {
+                  const found = COLOR_OPTIONS.find((x) => x.name === cn);
+                  return `<span class="mini-color-dot" style="background:${found ? found.hex : '#F6CEDC'};"></span>`;
+                }).join('')}
+                <svg viewBox="0 0 24 24" width="14" height="14" style="color:var(--ink-tertiary);"><use href="#icon-chevron"/></svg>
+              </span>
+            </summary>
+            <div class="details-drawer-body">
+              <div class="form-group">
+                <span class="field-label">Colors</span>
+                <div class="swatch-grid">
+                  ${COLOR_OPTIONS.map((c) => `
+                    <button class="swatch-btn ${colors.has(c.name) ? 'active' : ''}" data-color="${c.name}" type="button">
+                      <span class="swatch-dot" style="background:${c.hex};"></span>
+                      <span>${c.name}</span>
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
 
-          <div class="form-group">
-            <span class="field-label">Seasons</span>
-            <div class="pill-wrap">
-              ${SEASONS.map((s) => `
-                <button class="chip ${seasons.has(s) ? 'active' : ''}" data-season="${s}" type="button" style="text-transform:capitalize;">${s}</button>
-              `).join('')}
-            </div>
-          </div>
+              <div class="form-group">
+                <span class="field-label">Seasons</span>
+                <div class="pill-wrap">
+                  ${SEASONS.map((s) => `
+                    <button class="chip ${seasons.has(s) ? 'active' : ''}" data-season="${s}" type="button" style="text-transform:capitalize;">${s}</button>
+                  `).join('')}
+                </div>
+              </div>
 
-          <div class="form-group">
-            <span class="field-label">Vibes</span>
-            <div class="pill-wrap">
-              ${VIBES.map((v) => `
-                <button class="chip ${vibes.has(v) ? 'active' : ''}" data-vibe="${v}" type="button" style="text-transform:capitalize;">${v}</button>
-              `).join('')}
-            </div>
-          </div>
+              <div class="form-group">
+                <span class="field-label">Vibes</span>
+                <div class="pill-wrap">
+                  ${VIBES.map((v) => `
+                    <button class="chip ${vibes.has(v) ? 'active' : ''}" data-vibe="${v}" type="button" style="text-transform:capitalize;">${v}</button>
+                  `).join('')}
+                </div>
+              </div>
 
-          <div class="form-group">
-            <label class="field-label" for="itemNotesInput">Styling Note (optional)</label>
-            <textarea class="textarea-input" id="itemNotesInput" placeholder="Matches pearl heels, delicate fabric...">${esc(notes)}</textarea>
-          </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label class="field-label" for="itemNotesInput">Note (optional)</label>
+                <textarea class="textarea-input" id="itemNotesInput" placeholder="Matches pearl heels, delicate fabric…">${esc(notes)}</textarea>
+              </div>
+            </div>
+          </details>
 
           <button class="btn-primary btn-full" id="saveItemBtn" type="button">
             ${isEdit ? 'Save Changes' : 'Add to Closet'}

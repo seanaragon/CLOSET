@@ -54,6 +54,7 @@ export function renderClosetView(container, ctx) {
       </div>
     `;
   } else if (zone === 'hanging') {
+    const hView = state.hangingView || 'rack';
     const railCards = hangingItems.length
       ? hangingItems.map((item, idx) => `
           <div class="hanger-slot" style="--idx:${idx}">
@@ -66,42 +67,45 @@ export function renderClosetView(container, ctx) {
             </button>
           </div>
         `).join('')
-      : `<div style="width:100%;padding:28px 12px;text-align:center;color:var(--ink-tertiary);font-size:12.5px;">No hanging pieces match this filter yet.</div>`;
+      : `<div style="width:100%;padding:32px 12px;text-align:center;color:var(--ink-tertiary);font-size:13px;">No pieces match this filter yet.</div>`;
 
-    const miniCards = hangingItems.map((item) => `
-      <button class="closet-mini-card" data-item-id="${esc(item.id)}" type="button">
-        ${item.favorite ? '<svg class="garment-fav-dot" viewBox="0 0 24 24" aria-label="Favorite"><use href="#icon-heart-fill"/></svg>' : ''}
-        <div class="garment-thumb"><img src="${esc(item.image)}" alt="${esc(item.name)}" loading="lazy"></div>
-        <div class="garment-name">${esc(item.name)}</div>
-      </button>
-    `).join('');
+    const gridCards = hangingItems.length
+      ? hangingItems.map((item) => `
+          <button class="closet-mini-card" data-item-id="${esc(item.id)}" type="button">
+            ${item.favorite ? '<svg class="garment-fav-dot" viewBox="0 0 24 24" aria-label="Favorite"><use href="#icon-heart-fill"/></svg>' : ''}
+            <div class="garment-thumb"><img src="${esc(item.image)}" alt="${esc(item.name)}" loading="lazy"></div>
+            <div class="garment-name">${esc(item.name)}</div>
+          </button>
+        `).join('')
+      : `<div style="grid-column:1/-1;padding:28px 12px;text-align:center;color:var(--ink-tertiary);font-size:13px;">No pieces match this filter yet.</div>`;
 
     bodyHtml = `
-      <div class="pill-row" style="margin-bottom:8px;">
-        ${['all', 'tops', 'jackets', 'dresses'].map((k) => `
-          <button class="chip ${subFilter === k ? 'active' : ''}" data-hang-filter="${k}" type="button">
-            ${k === 'all' ? 'All Hanging' : k.charAt(0).toUpperCase() + k.slice(1)}
-            <span class="chip-count">${k === 'all' ? countZone(HANGING_CATS) : countZone([k])}</span>
-          </button>
-        `).join('')}
-      </div>
       <div class="wardrobe-bay">
-        <div class="hanging-rod-wrap">
-          <div class="hanging-rod"></div>
-          <div class="hanger-rail" id="hangerRail">${railCards}</div>
+        <div class="bay-top-row">
+          <div class="bay-filters">
+            ${['all', 'tops', 'jackets', 'dresses'].map((k) => `
+              <button class="bay-filter-btn ${subFilter === k ? 'active' : ''}" data-hang-filter="${k}" type="button">
+                ${k === 'all' ? 'All' : k.charAt(0).toUpperCase() + k.slice(1)}
+              </button>
+            `).join('')}
+          </div>
+          <button class="view-mode-btn" id="hangViewToggleBtn" type="button">
+            ${hView === 'rack' ? 'Grid' : 'Rack'}
+          </button>
         </div>
-        <div class="bay-hint">Swipe horizontally to browse &amp; sway hangers</div>
+
+        ${hView === 'rack'
+          ? `<div class="hanging-rod-wrap">
+              <div class="hanging-rod"></div>
+              <div class="hanger-rail" id="hangerRail">${railCards}</div>
+            </div>
+            <div class="bay-hint">Swipe to browse hangers</div>`
+          : `<div class="closet-grid">${gridCards}</div>`
+        }
       </div>
-      ${hangingItems.length ? `
-        <div class="sub-grid-label">
-          <span>Quick Browse</span>
-          <span>${hangingItems.length} piece${hangingItems.length === 1 ? '' : 's'}</span>
-        </div>
-        <div class="closet-grid">${miniCards}</div>
-      ` : ''}
     `;
   } else if (zone === 'drawers') {
-    const openSet = state.openDrawers || new Set(['pants', 'skirts']);
+    const openSet = state.openDrawers || new Set(['pants']);
     bodyHtml = `
       <div class="drawers-stack">
         ${DRAWER_CATS.map((d) => {
@@ -243,12 +247,16 @@ export function renderClosetView(container, ctx) {
     });
   });
 
-  // Hanging sub-filter
+  // Hanging sub-filter & Rack/Grid view toggle
   container.querySelectorAll('[data-hang-filter]').forEach((btn) => {
     btn.addEventListener('click', () => {
       state.hangingFilter = btn.dataset.hangFilter;
       renderClosetView(container, ctx);
     });
+  });
+  container.querySelector('#hangViewToggleBtn')?.addEventListener('click', () => {
+    state.hangingView = state.hangingView === 'grid' ? 'rack' : 'grid';
+    renderClosetView(container, ctx);
   });
 
   // Swaying hanger scroll physics

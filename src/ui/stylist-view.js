@@ -58,43 +58,40 @@ export function renderStylistView(container, ctx) {
   const hasKey = !!getGeminiKey();
 
   container.innerHTML = `
-    <div class="scallop-card stylist-filters">
-      <h2 class="section-heading">Personal Stylist</h2>
-      <p class="section-sub">Curated strictly from pieces hanging inside Jagiya's Closet.</p>
-
-      <div class="field-label">Occasion / Mood</div>
-      <div class="pill-row" style="margin-bottom:10px;">
+    <div class="stylist-top">
+      <div class="pill-row">
         ${VIBES.map((v) => `
           <button class="chip ${state.stylistVibe === v ? 'active' : ''}" data-svibe="${v}" type="button" style="text-transform:capitalize;">
-            ${v === 'any' ? 'Any Mood' : v}
+            ${v === 'any' ? 'All Moods' : v}
           </button>
         `).join('')}
       </div>
 
-      <div class="field-label">Weather</div>
-      <div class="pill-row" style="margin-bottom:12px;">
-        ${WEATHERS.map((w) => `
-          <button class="chip ${state.stylistWeather === w.key ? 'active' : ''}" data-sweather="${w.key}" type="button">
-            <svg viewBox="0 0 24 24"><use href="#${w.icon}"/></svg>
-            ${w.label}
+      <div class="stylist-meta-row">
+        <div class="weather-seg" role="group" aria-label="Weather">
+          ${WEATHERS.map((w) => `
+            <button class="weather-seg-btn ${state.stylistWeather === w.key ? 'active' : ''}" data-sweather="${w.key}" type="button" title="${w.label}" aria-label="${w.label}">
+              <svg viewBox="0 0 24 24"><use href="#${w.icon}"/></svg>
+            </button>
+          `).join('')}
+        </div>
+
+        <div style="display:inline-flex;align-items:center;gap:6px;">
+          ${anchorItem
+            ? `<button class="chip active" id="clearAnchorBtn" type="button" style="max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(anchorItem.name)} ✕</button>`
+            : `<button class="btn-secondary btn-sm" id="pickAnchorBtn" type="button">Pick 1</button>`
+          }
+          <button class="btn-primary btn-sm" id="askGeminiBtn" type="button" ${state.geminiBusy ? 'disabled' : ''}>
+            <svg viewBox="0 0 24 24"><use href="#icon-sparkle"/></svg>
+            ${state.geminiBusy ? '…' : 'AI'}
           </button>
-        `).join('')}
+        </div>
       </div>
 
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
-        ${anchorItem
-          ? `<button class="chip active" id="clearAnchorBtn" type="button">Styling: ${esc(anchorItem.name)} ✕</button>`
-          : `<button class="btn-secondary btn-sm" id="pickAnchorBtn" type="button">Style One Piece…</button>`
-        }
-        <button class="btn-primary btn-sm" id="askGeminiBtn" type="button" ${state.geminiBusy ? 'disabled' : ''}>
-          <svg viewBox="0 0 24 24"><use href="#icon-sparkle"/></svg>
-          ${state.geminiBusy ? 'Thinking…' : 'Ask Gemini'}
-        </button>
-      </div>
       ${state.geminiRecs?.length ? `
-        <div style="margin-top:8px;display:flex;align-items:center;justify-content:space-between;font-size:11.5px;color:var(--ink-secondary);">
-          <span>Showing Gemini Stylist picks</span>
-          <button class="btn-ghost btn-sm" id="backToBuiltinBtn" type="button" style="padding:2px 6px;">Back to built-in</button>
+        <div style="margin-top:8px;display:flex;align-items:center;justify-content:space-between;font-size:11.5px;color:var(--ink-secondary);padding:0 4px;">
+          <span>Showing Gemini picks</span>
+          <button class="btn-ghost btn-sm" id="backToBuiltinBtn" type="button" style="padding:2px 6px;">Built-in picks</button>
         </div>
       ` : ''}
     </div>

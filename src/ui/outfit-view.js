@@ -139,12 +139,11 @@ export function renderOutfitView(container, ctx) {
       <div class="outfit-stage">
         ${activeItems.length
           ? activeItems.map((it) => `
-              <div class="stage-slot">
+              <div class="stage-piece-float">
                 <img src="${esc(it.image)}" alt="${esc(it.name)}">
-                <span class="stage-slot-label">${esc(it.category)}</span>
               </div>
             `).join('')
-          : `<div style="grid-column:1/-1;text-align:center;color:var(--berry-muted);padding:20px;">Pick pieces below to compose your look</div>`
+          : `<div style="text-align:center;color:var(--ink-tertiary);font-size:13px;">Select pieces below to build your look</div>`
         }
       </div>
 
@@ -155,7 +154,7 @@ export function renderOutfitView(container, ctx) {
         </button>
         <button class="btn-secondary btn-sm" id="smartFillBtn" type="button">
           <svg viewBox="0 0 24 24"><use href="#icon-sparkle"/></svg>
-          Smart Fill
+          Smart Match
         </button>
         <button class="btn-primary btn-sm" id="saveRackBtn" type="button">Save Look</button>
       </div>
@@ -189,9 +188,8 @@ export function renderOutfitView(container, ctx) {
                   <div class="rack-slot-name">${slot.label}</div>
                   <div class="rack-item-name">${currItem ? esc(currItem.name) : 'Skip this layer'}</div>
                 </div>
-                <button class="lock-btn ${locked ? 'active' : ''}" data-lock="${slot.key}" type="button">
+                <button class="lock-btn ${locked ? 'active' : ''}" data-lock="${slot.key}" type="button" aria-label="${locked ? 'Unlock' : 'Lock'} ${slot.label}" title="${locked ? 'Locked' : 'Lock piece'}">
                   <svg viewBox="0 0 24 24"><use href="#icon-lock"/></svg>
-                  ${locked ? 'Locked' : 'Lock'}
                 </button>
               </div>
               <button class="rack-arrow" data-step="1" data-slot="${slot.key}" type="button" aria-label="Next ${slot.label}">›</button>

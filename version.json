@@ -1,11 +1,11 @@
 {
-  "version": "1.1.0",
-  "title": "Liquid Glass",
+  "version": "1.2.0",
+  "title": "Calm & Minimal",
   "date": "2026-12-25",
   "notes": [
-    "Redesigned to modern Apple Liquid Glass bubble styling",
-    "4 tabs grouped together inside one floating frosted pill",
-    "Standalone floating + Add orb separated to the right",
-    "Modern fluted frosted-glass entrance doors & crisp minimal icons"
+    "Cleaner alabaster & frosted glass palette with softer blush accents",
+    "Uncluttered Hanging Closet with a Rack / Grid toggle (no duplicate list)",
+    "Simpler 2-tap Add modal with auto-filled tags tucked neatly inside More Details",
+    "Streamlined Outfits studio board & lighter Stylist controls"
   ]
 }

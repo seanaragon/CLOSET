@@ -17,7 +17,7 @@ import { openSettingsModal, renderLookbookView } from './ui/lookbook-view.js';
 import { renderOutfitView } from './ui/outfit-view.js';
 import { renderStylistView } from './ui/stylist-view.js';
 
-const APP_VERSION = '1.1.0';
+const APP_VERSION = '1.2.0';
 
 const state = {
   tab: 'closet',
@@ -26,9 +26,10 @@ const state = {
   ootd: [],
   closetZone: 'hanging',
   hangingFilter: 'all',
+  hangingView: 'rack',
   closetSearch: '',
   favOnly: false,
-  openDrawers: new Set(['pants', 'skirts']),
+  openDrawers: new Set(['pants']),
   builderMode: 'rack',
   rackSelection: {},
   rackLocks: {},
@@ -122,7 +123,7 @@ function openModal({ title, render }) {
 
 function updateHeaderMeta() {
   const n = state.items.length;
-  itemCountLabel.textContent = n ? `${n} piece${n === 1 ? '' : 's'} · Strawberry Rococo` : 'Strawberry Rococo';
+  itemCountLabel.textContent = n ? `${n} piece${n === 1 ? '' : 's'}` : 'My Wardrobe';
 }
 
 function setActiveTab(tab) {
