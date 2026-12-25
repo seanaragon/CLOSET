@@ -1,10 +1,10 @@
 {
-  "version": "1.9.0",
-  "title": "Trip Packing Checklist",
+  "version": "1.10.0",
+  "title": "AI Auto-Tag",
   "date": "2026-12-25",
   "notes": [
-    "New Packing tab inside Looks for trip checklists",
-    "Auto-Fill Capsule picks a compact mix-and-match packing list from your closet",
-    "Tap items to check them off with a live progress bar"
+    "New 1-tap AI Auto-Fill button beside Name when adding or editing pieces",
+    "Uses your Gemini key to fill name, category, colors, seasons, vibes, and note",
+    "Works seamlessly with free uploads, batch uploads, and existing closet items"
   ]
 }

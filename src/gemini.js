@@ -189,3 +189,83 @@ export async function askGeminiStylist(items, filters = {}, apiKey) {
     })
     .filter((rec) => rec.items.length >= 2);
 }
+
+const TAG_CATEGORIES = ['tops', 'jackets', 'dresses', 'pants', 'shorts', 'skirts', 'shoes', 'accessories'];
+const TAG_COLORS = ['white', 'cream', 'beige', 'blush', 'pink', 'red', 'lavender', 'blue', 'navy', 'sage', 'brown', 'gold', 'gray', 'black'];
+const TAG_SEASONS = ['spring', 'summer', 'fall', 'winter'];
+const TAG_VIBES = ['cafe', 'date', 'casual', 'dressy', 'office', 'cozy'];
+
+function filterAllowed(list, allowed) {
+  if (!Array.isArray(list)) return [];
+  const allowSet = new Set(allowed);
+  return [...new Set(
+    list
+      .map((v) => String(v || '').trim().toLowerCase())
+      .filter((v) => allowSet.has(v))
+  )];
+}
+
+export async function autoTagGarmentWithGemini(dataUrl, apiKey) {
+  const key = (apiKey || getGeminiKey()).trim();
+  if (!key) throw new Error('Add your Gemini key in Settings for 1-tap AI Auto-Fill.');
+  const match = /^data:([^;]+);base64,(.+)$/.exec(dataUrl || '');
+  if (!match) throw new Error('Please upload a valid photo first.');
+
+  const mimeType = match[1];
+  const base64Data = match[2];
+  const { textModel } = getGeminiModels();
+
+  const prompt = [
+    'Analyze this clothing or accessory photo for a personal wardrobe app called "Abuya\'s Closet".',
+    'Return ONLY a single valid JSON object with these exact keys:',
+    '{',
+    '  "name": "short 2-4 word title, e.g. Cream Tweed Cardigan",',
+    `  "category": one of ${JSON.stringify(TAG_CATEGORIES)},`,
+    `  "colors": 1-3 items from ${JSON.stringify(TAG_COLORS)},`,
+    `  "seasons": 1-4 items from ${JSON.stringify(TAG_SEASONS)},`,
+    `  "vibes": 1-3 items from ${JSON.stringify(TAG_VIBES)},`,
+    '  "notes": "1 brief styling or fabric detail note (max 12 words)"',
+    '}'
+  ].join('\n');
+
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(textModel)}:generateContent?key=${encodeURIComponent(key)}`;
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      contents: [{
+        parts: [
+          { text: prompt },
+          { inlineData: { mimeType, data: base64Data } }
+        ]
+      }],
+      generationConfig: {
+        responseMimeType: 'application/json',
+        temperature: 0.25
+      }
+    })
+  });
+
+  const payload = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new Error(payload?.error?.message || `Auto-tag request failed (HTTP ${res.status}).`);
+  }
+
+  const text = payload?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+  let parsed;
+  try {
+    parsed = JSON.parse(text);
+  } catch {
+    throw new Error('Gemini returned an unexpected format. Please try again.');
+  }
+
+  const rawCategory = String(parsed?.category || '').trim().toLowerCase();
+  const category = TAG_CATEGORIES.includes(rawCategory) ? rawCategory : '';
+  const colors = filterAllowed(parsed?.colors, TAG_COLORS).slice(0, 3);
+  const seasons = filterAllowed(parsed?.seasons, TAG_SEASONS);
+  const vibes = filterAllowed(parsed?.vibes, TAG_VIBES).slice(0, 3);
+  const name = typeof parsed?.name === 'string' ? parsed.name.trim().slice(0, 60) : '';
+  const notes = typeof parsed?.notes === 'string' ? parsed.notes.trim().slice(0, 140) : '';
+
+  return { name, category, colors, seasons, vibes, notes };
+}

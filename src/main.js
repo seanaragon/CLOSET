@@ -26,7 +26,7 @@ import { openLookViewerModal, openSettingsModal, renderLookbookView } from './ui
 import { renderOutfitView } from './ui/outfit-view.js';
 import { renderStylistView } from './ui/stylist-view.js';
 
-const APP_VERSION = '1.9.0';
+const APP_VERSION = '1.10.0';
 applyTheme();
 const TAB_ORDER = ['closet', 'outfit', 'stylist', 'lookbook'];
 

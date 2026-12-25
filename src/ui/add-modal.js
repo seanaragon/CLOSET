@@ -4,6 +4,7 @@
 
 import { fileToDataUrl, processGarmentImage } from '../bg-remove.js';
 import {
+  autoTagGarmentWithGemini,
   copyFlatLayPrompt,
   FLAT_LAY_PROMPT,
   generateFlatLayWithGemini,
@@ -60,6 +61,7 @@ export function openAddModal(ctx, existingItem = null) {
   let removeBg = !existingItem;
   let tolerance = 38;
   let processing = false;
+  let autoTagBusy = false;
 
   let name = existingItem?.name || '';
   let category = existingItem?.category || 'tops';
@@ -197,7 +199,20 @@ export function openAddModal(ctx, existingItem = null) {
           ` : ''}
 
           <div class="form-group">
-            <label class="field-label" for="itemNameInput">Name</label>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
+              <label class="field-label" for="itemNameInput" style="margin-bottom:0;">Name</label>
+              ${processedUrl ? `
+                <button
+                  id="autoTagBtn"
+                  type="button"
+                  ${autoTagBusy ? 'disabled' : ''}
+                  style="display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:999px;font-size:11.5px;font-weight:600;background:var(--rose-soft);color:var(--rose);border:1px solid color-mix(in srgb, var(--rose) 22%, transparent);white-space:nowrap;cursor:pointer;opacity:${autoTagBusy ? '0.65' : '1'};"
+                >
+                  <svg viewBox="0 0 24 24" width="12" height="12" style="flex-shrink:0;"><use href="#icon-sparkle"/></svg>
+                  <span>${autoTagBusy ? 'Filling…' : 'AI Auto-Fill'}</span>
+                </button>
+              ` : ''}
+            </div>
             <input class="text-input" id="itemNameInput" type="text" placeholder="e.g., Cream Tweed Cardigan" value="${esc(name)}">
           </div>
 
@@ -367,6 +382,32 @@ export function openAddModal(ctx, existingItem = null) {
         bodyEl.querySelector('#tolSlider')?.addEventListener('change', async (e) => {
           tolerance = Number(e.target.value);
           await runCutout(false);
+        });
+
+        // 1-tap AI Auto-Fill with Gemini
+        bodyEl.querySelector('#autoTagBtn')?.addEventListener('click', async () => {
+          if (!processedUrl || autoTagBusy) return;
+          if (!getGeminiKey()) {
+            ctx.toast('Add your Gemini key in Settings for 1-tap AI Auto-Fill');
+            return;
+          }
+          autoTagBusy = true;
+          draw();
+          try {
+            const tags = await autoTagGarmentWithGemini(processedUrl);
+            if (tags.name) name = tags.name;
+            if (tags.category) category = tags.category;
+            if (tags.colors?.length) colors = new Set(tags.colors);
+            if (tags.seasons?.length) seasons = new Set(tags.seasons);
+            if (tags.vibes?.length) vibes = new Set(tags.vibes);
+            if (tags.notes) notes = tags.notes;
+            ctx.toast('Auto-filled with Gemini');
+          } catch (err) {
+            ctx.toast(err.message || 'Could not auto-fill details.');
+          } finally {
+            autoTagBusy = false;
+            draw();
+          }
         });
 
         // Sync form inputs
