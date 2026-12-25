@@ -16,6 +16,19 @@ const WEATHER_OPTIONS = [
   { key: 'rainy', label: 'Rainy' }
 ];
 
+const CATEGORY_GROUPS = [
+  { key: 'tops', label: 'Tops' },
+  { key: 'jackets', label: 'Jackets' },
+  { key: 'dresses', label: 'Dresses' },
+  { key: 'pants', label: 'Pants' },
+  { key: 'shorts', label: 'Shorts' },
+  { key: 'skirts', label: 'Skirts' },
+  { key: 'shoes', label: 'Shoes' },
+  { key: 'accessories', label: 'Accessories' }
+];
+
+const CATEGORY_ORDER = new Map(CATEGORY_GROUPS.map((g, idx) => [g.key, idx]));
+
 function esc(str = '') {
   return String(str).replace(/[&<>"']/g, (c) => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
@@ -93,7 +106,10 @@ export function renderPackingView(container, ctx) {
   let active = trips.find((t) => t.id === state.activeTripId) || trips[0];
   state.activeTripId = active.id;
 
-  const packedItems = (active.itemIds || []).map((id) => itemsById.get(id)).filter(Boolean);
+  const packedItems = (active.itemIds || [])
+    .map((id) => itemsById.get(id))
+    .filter(Boolean)
+    .sort((a, b) => (CATEGORY_ORDER.get(a.category) ?? 99) - (CATEGORY_ORDER.get(b.category) ?? 99));
   const checkedSet = new Set((active.checkedIds || []).filter((id) => itemsById.has(id) && (active.itemIds || []).includes(id)));
   const total = packedItems.length;
   const checkedCount = checkedSet.size;
@@ -211,11 +227,53 @@ export function openTripModal(ctx, existingTrip = null) {
   let days = existingTrip?.days || 3;
   let weather = existingTrip?.weather || 'breezy';
   let selectedIds = new Set(existingTrip?.itemIds || []);
+  let catFilter = 'all';
+  let showSearch = false;
+  let searchQuery = '';
+
+  const renderPickerCard = (it) => {
+    const picked = selectedIds.has(it.id);
+    return `
+      <button class="closet-mini-card ${picked ? 'diary-piece-picked' : ''}" data-pick-trip-item="${esc(it.id)}" type="button">
+        <div class="garment-thumb"><img src="${esc(it.image)}" alt="${esc(it.name)}"></div>
+        <div class="garment-name">${esc(it.name)}</div>
+      </button>
+    `;
+  };
 
   ctx.openModal({
     title: isEdit ? 'Edit Trip' : 'New Trip',
     render(bodyEl, close) {
       const draw = () => {
+        const q = searchQuery.trim().toLowerCase();
+        const availableGroups = CATEGORY_GROUPS.filter((g) => items.some((i) => i.category === g.key));
+        const matchingItems = items.filter((i) => {
+          if (catFilter !== 'all' && i.category !== catFilter) return false;
+          if (q) {
+            const hay = `${i.name} ${i.category} ${(i.colors || []).join(' ')} ${(i.vibes || []).join(' ')} ${i.notes || ''}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+
+        let piecesHtml = '';
+        if (!matchingItems.length) {
+          piecesHtml = `<div style="text-align:center;padding:22px 10px;color:var(--ink-3);font-size:12.5px;">No pieces match your search.</div>`;
+        } else if (catFilter === 'all') {
+          piecesHtml = CATEGORY_GROUPS.map((g) => {
+            const groupItems = matchingItems.filter((i) => i.category === g.key);
+            if (!groupItems.length) return '';
+            return `
+              <div class="trip-cat-heading">${esc(g.label)} · ${groupItems.length}</div>
+              <div class="closet-grid" style="margin-bottom:12px;">
+                ${groupItems.map(renderPickerCard).join('')}
+              </div>
+            `;
+          }).join('');
+        } else {
+          piecesHtml = `<div class="closet-grid">${matchingItems.map(renderPickerCard).join('')}</div>`;
+        }
+
         bodyEl.innerHTML = `
           <div class="form-group">
             <label class="field-label" for="tripNameInput">Trip Name</label>
@@ -258,24 +316,67 @@ export function openTripModal(ctx, existingTrip = null) {
           ` : ''}
 
           <div class="form-group">
-            <span class="field-label">Pieces (${selectedIds.size} selected)</span>
-            <div class="closet-grid">
-              ${items.map((it) => {
-                const picked = selectedIds.has(it.id);
-                return `
-                  <button class="closet-mini-card ${picked ? 'diary-piece-picked' : ''}" data-pick-trip-item="${esc(it.id)}" type="button">
-                    <div class="garment-thumb"><img src="${esc(it.image)}" alt="${esc(it.name)}"></div>
-                    <div class="garment-name">${esc(it.name)}</div>
-                  </button>
-                `;
-              }).join('')}
+            <div class="trip-pieces-head">
+              <span class="field-label" style="margin-bottom:0;">Pieces (${selectedIds.size} selected)</span>
+              <button class="trip-search-btn ${showSearch || searchQuery ? 'active' : ''}" id="tripSearchToggleBtn" type="button">
+                <svg viewBox="0 0 24 24" width="13" height="13"><use href="#icon-search"/></svg>
+                Search
+              </button>
             </div>
+
+            ${showSearch || searchQuery ? `
+              <div class="search-box" style="margin-bottom:10px;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/></svg>
+                <input id="tripPieceSearchInput" type="search" placeholder="Search pieces, colors…" value="${esc(searchQuery)}">
+              </div>
+            ` : ''}
+
+            ${availableGroups.length > 1 ? `
+              <div class="pill-row" style="margin-bottom:10px;">
+                <button class="chip ${catFilter === 'all' ? 'active' : ''}" data-trip-cat="all" type="button">All</button>
+                ${availableGroups.map((g) => `
+                  <button class="chip ${catFilter === g.key ? 'active' : ''}" data-trip-cat="${g.key}" type="button">${esc(g.label)}</button>
+                `).join('')}
+              </div>
+            ` : ''}
+
+            ${piecesHtml}
           </div>
 
           <button class="btn-primary btn-full" id="saveTripBtn" type="button">${isEdit ? 'Save Trip' : 'Create Packing List'}</button>
         `;
 
         bodyEl.querySelector('#tripNameInput')?.addEventListener('input', (e) => { name = e.target.value; });
+
+        bodyEl.querySelector('#tripSearchToggleBtn')?.addEventListener('click', () => {
+          showSearch = !showSearch;
+          if (!showSearch) searchQuery = '';
+          draw();
+          if (showSearch) {
+            setTimeout(() => bodyEl.querySelector('#tripPieceSearchInput')?.focus(), 40);
+          }
+        });
+
+        const searchEl = bodyEl.querySelector('#tripPieceSearchInput');
+        if (searchEl) {
+          searchEl.addEventListener('input', () => {
+            searchQuery = searchEl.value;
+            const pos = searchEl.selectionStart;
+            draw();
+            const next = bodyEl.querySelector('#tripPieceSearchInput');
+            if (next) {
+              next.focus();
+              try { next.setSelectionRange(pos, pos); } catch {}
+            }
+          });
+        }
+
+        bodyEl.querySelectorAll('[data-trip-cat]').forEach((b) => {
+          b.addEventListener('click', () => {
+            catFilter = b.dataset.tripCat;
+            draw();
+          });
+        });
 
         bodyEl.querySelectorAll('[data-days]').forEach((b) => {
           b.addEventListener('click', () => { days = Number(b.dataset.days); draw(); });

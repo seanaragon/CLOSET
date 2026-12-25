@@ -1,4 +1,4 @@
-const CACHE = 'abuyas-closet-1.14.2';
+const CACHE = 'abuyas-closet-1.14.3';
 const CORE = [
   './',
   'index.html',

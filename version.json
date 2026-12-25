@@ -1,10 +1,10 @@
 {
-  "version": "1.14.2",
-  "title": "Smart Look Sorting",
+  "version": "1.14.3",
+  "title": "Packing Picker Search & Sort",
   "date": "2026-12-25",
   "notes": [
-    "All Looks now sorts Pending first (soonest date first), then Worn (most recent first), then saved looks",
-    "Worn looks display a soft-pink last-worn date badge beside their title",
-    "Recent Diary strip prioritizes upcoming Pending looks first"
+    "Trip Packing piece picker now groups clothes by type (Tops, Jackets, Dresses, Pants, Skirts, Shoes, Accessories)",
+    "Added category filter chips and a Search button inside New/Edit Trip",
+    "Packing checklists stay neatly ordered by clothing type"
   ]
 }

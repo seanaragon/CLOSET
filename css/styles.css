@@ -2527,3 +2527,40 @@ svg use { pointer-events: none; }
   color: #3673B8;
   background: rgba(78, 143, 216, 0.16);
 }
+
+/* ==========================================================================
+   v1.14.3 Trip Packing Picker Grouping & Search
+   ========================================================================== */
+.trip-pieces-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.trip-search-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ink-2);
+  background: var(--surface-muted);
+  transition: background 0.16s, color 0.16s;
+}
+.trip-search-btn.active {
+  color: var(--rose);
+  background: var(--rose-soft);
+}
+
+.trip-cat-heading {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  margin: 4px 0 6px;
+}
