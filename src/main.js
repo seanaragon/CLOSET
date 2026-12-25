@@ -34,7 +34,7 @@ import { renderClosetView } from './ui/closet-view.js';
 import { openLookViewerModal, openSettingsModal, renderLookbookView } from './ui/lookbook-view.js';
 import { renderOutfitView } from './ui/outfit-view.js';
 
-const APP_VERSION = '1.15.1';
+const APP_VERSION = '1.16.0';
 const INSTALL_DISMISSED_KEY = 'abuyas_closet_install_dismissed';
 const PROJECTS_STORAGE_KEY = 'abuyas_closet_outfit_projects';
 applyTheme();
@@ -160,7 +160,7 @@ function burstSparkles(originX, originY) {
     node.style.top = `${cy}px`;
     node.style.setProperty('--tx', `${Math.cos(angle) * dist}px`);
     node.style.setProperty('--ty', `${Math.sin(angle) * dist}px`);
-    node.style.color = i % 2 === 0 ? '#C4A276' : '#DC6D93';
+    node.style.color = i % 2 === 0 ? 'var(--champagne)' : 'var(--rose)';
     node.innerHTML = '<use href="#icon-sparkle"/>';
     sparkleLayer.appendChild(node);
     setTimeout(() => node.remove(), 800);
@@ -517,7 +517,7 @@ function renderInstallSteps() {
     },
     {
       html: 'Scroll down &amp; tap <strong>Add to Home Screen</strong>, then <strong>Add</strong>',
-      hint: 'The strawberry app icon will appear on your Home Screen'
+      hint: 'The teddy bear app icon will appear on your Home Screen'
     }
   ];
 

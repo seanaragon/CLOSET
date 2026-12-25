@@ -552,7 +552,7 @@ export function openSettingsModal(ctx) {
         const hasSamples = (ctx.state.items || []).some((i) => i.isSample);
         const currentAccent = theme.customAccent
           || THEME_PRESETS.find((p) => p.id === theme.presetId)?.accent
-          || '#DC6D93';
+          || '#B08264';
 
         bodyEl.innerHTML = `
           <div class="settings-card">
@@ -694,8 +694,8 @@ export function openSettingsModal(ctx) {
         });
 
         bodyEl.querySelector('#resetThemeBtn')?.addEventListener('click', () => {
-          theme = saveTheme({ presetId: 'rose', customAccent: null, mode: 'light' });
-          ctx.toast('Theme reset to Rose Pearl');
+          theme = saveTheme({ presetId: 'teddy', customAccent: null, mode: 'light' });
+          ctx.toast('Theme reset to Teddy Latte');
           draw();
         });
 

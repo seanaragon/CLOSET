@@ -3,33 +3,33 @@
    ========================================================================== */
 
 :root {
-  --bg: #FFFFFF;
-  --bg-soft: #FAF8F9;
-  --bg-outer: #F3F0F2;
-  --card-bg: #FFFFFF;
-  --surface-muted: rgba(29, 22, 26, 0.045);
-  --hairline: rgba(29, 22, 26, 0.075);
+  --bg: #FBF7F2;
+  --bg-soft: #F3EBE2;
+  --bg-outer: #EAE0D5;
+  --card-bg: #FFFDFB;
+  --surface-muted: rgba(62, 43, 32, 0.055);
+  --hairline: rgba(62, 43, 32, 0.085);
   --champagne: #C4A276;
-  --rose: #DC6D93;
-  --rose-light: #EA97B4;
-  --rose-soft: rgba(220, 109, 147, 0.12);
-  --hero-glow: rgba(246, 224, 232, 0.4);
-  --header-bg: rgba(255, 255, 255, 0.8);
-  --dock-bg: rgba(250, 248, 249, 0.82);
-  --dock-slider-bg: #FFFFFF;
-  --dock-fade: rgba(255, 255, 255, 0.96);
-  --dock-fade-mid: rgba(255, 255, 255, 0.84);
-  --dock-border: rgba(255, 255, 255, 0.94);
-  --door-top: #FBF7F8;
-  --door-bottom: #F4ECEF;
-  --door-panel-top: #F7F0F2;
-  --door-panel-bottom: #F1E7EB;
-  --door-casing: #E6DADF;
-  --door-card-bg: rgba(255, 253, 254, 0.88);
-  --door-glow: rgba(255, 252, 244, 0.92);
-  --ink: #1D161A;
-  --ink-2: #6D6167;
-  --ink-3: #9C9096;
+  --rose: #B08264;
+  --rose-light: #CDA589;
+  --rose-soft: rgba(176, 130, 100, 0.14);
+  --hero-glow: rgba(222, 194, 168, 0.42);
+  --header-bg: rgba(251, 247, 242, 0.84);
+  --dock-bg: rgba(243, 235, 226, 0.84);
+  --dock-slider-bg: #FFFDFB;
+  --dock-fade: rgba(251, 247, 242, 0.96);
+  --dock-fade-mid: rgba(251, 247, 242, 0.84);
+  --dock-border: rgba(255, 253, 251, 0.92);
+  --door-top: #F6EEE5;
+  --door-bottom: #EBDFD1;
+  --door-panel-top: #F1E6DA;
+  --door-panel-bottom: #E6D8C8;
+  --door-casing: #DAC8B5;
+  --door-card-bg: rgba(255, 252, 248, 0.88);
+  --door-glow: rgba(255, 248, 236, 0.92);
+  --ink: #35261E;
+  --ink-2: #765D4E;
+  --ink-3: #A38B7B;
   --danger: #B84266;
   --shadow-sm: 0 4px 16px -10px rgba(29, 22, 26, 0.14);
   --shadow-glass:
@@ -460,7 +460,7 @@ svg use { pointer-events: none; }
   width: 48px;
   height: 48px;
   margin-bottom: 10px;
-  filter: drop-shadow(0 6px 10px rgba(214, 92, 134, 0.25));
+  filter: drop-shadow(0 6px 10px rgba(148, 102, 72, 0.24));
 }
 
 .entrance-title {
@@ -2212,7 +2212,7 @@ svg use { pointer-events: none; }
   height: 46px;
   margin: 0 auto 8px;
   display: block;
-  filter: drop-shadow(0 6px 10px rgba(214, 92, 134, 0.25));
+  filter: drop-shadow(0 6px 10px rgba(148, 102, 72, 0.24));
 }
 
 .install-title {

@@ -1,9 +1,10 @@
 {
-  "version": "1.15.1",
-  "title": "Add Piece Drawer Fix",
+  "version": "1.16.0",
+  "title": "Teddy Latte Theme & Icon",
   "date": "2026-12-26",
   "notes": [
-    "Fixed More details closing when tapping Colors, Seasons, or Vibes while adding a new piece",
-    "Preserves scroll position while editing piece details"
+    "New default Pastel Brown (Teddy Latte) theme across the whole app",
+    "Changed the logo and app icon to a cute minimalistic teddy bear face",
+    "Tip: re-add to iPhone Home Screen once to refresh the Home Screen icon"
   ]
 }

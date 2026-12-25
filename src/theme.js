@@ -5,6 +5,41 @@ const THEME_STORAGE = 'abuyas_closet_theme';
 
 export const THEME_PRESETS = [
   {
+    id: 'teddy',
+    name: 'Teddy Latte',
+    mode: 'light',
+    swatchBg: '#FBF7F2',
+    accent: '#B08264',
+    vars: {
+      '--bg': '#FBF7F2',
+      '--bg-soft': '#F3EBE2',
+      '--bg-outer': '#EAE0D5',
+      '--card-bg': '#FFFDFB',
+      '--surface-muted': 'rgba(62, 43, 32, 0.055)',
+      '--hairline': 'rgba(62, 43, 32, 0.085)',
+      '--ink': '#35261E',
+      '--ink-2': '#765D4E',
+      '--ink-3': '#A38B7B',
+      '--rose': '#B08264',
+      '--rose-light': '#CDA589',
+      '--rose-soft': 'rgba(176, 130, 100, 0.14)',
+      '--hero-glow': 'rgba(222, 194, 168, 0.42)',
+      '--header-bg': 'rgba(251, 247, 242, 0.84)',
+      '--dock-bg': 'rgba(243, 235, 226, 0.84)',
+      '--dock-slider-bg': '#FFFDFB',
+      '--dock-fade': 'rgba(251, 247, 242, 0.96)',
+      '--dock-fade-mid': 'rgba(251, 247, 242, 0.84)',
+      '--dock-border': 'rgba(255, 253, 251, 0.92)',
+      '--door-top': '#F6EEE5',
+      '--door-bottom': '#EBDFD1',
+      '--door-panel-top': '#F1E6DA',
+      '--door-panel-bottom': '#E6D8C8',
+      '--door-casing': '#DAC8B5',
+      '--door-card-bg': 'rgba(255, 252, 248, 0.88)',
+      '--door-glow': 'rgba(255, 248, 236, 0.92)'
+    }
+  },
+  {
     id: 'rose',
     name: 'Rose Pearl',
     mode: 'light',
@@ -184,7 +219,7 @@ export const THEME_PRESETS = [
 function hexToRgb(hex) {
   const clean = String(hex || '').replace('#', '');
   const full = clean.length === 3 ? clean.split('').map((c) => c + c).join('') : clean;
-  if (!/^[0-9a-fA-F]{6}$/.test(full)) return [220, 109, 147];
+  if (!/^[0-9a-fA-F]{6}$/.test(full)) return [176, 130, 100];
   const n = parseInt(full, 16);
   return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
 }
@@ -199,14 +234,14 @@ function lightenHex(hex, amount = 0.28) {
 export function getTheme() {
   try {
     const saved = JSON.parse(localStorage.getItem(THEME_STORAGE) || 'null');
-    if (!saved) return { presetId: 'rose', customAccent: null, mode: 'light' };
+    if (!saved) return { presetId: 'teddy', customAccent: null, mode: 'light' };
     return {
-      presetId: saved.presetId || 'rose',
+      presetId: saved.presetId || 'teddy',
       customAccent: saved.customAccent || null,
       mode: saved.mode === 'dark' ? 'dark' : 'light'
     };
   } catch {
-    return { presetId: 'rose', customAccent: null, mode: 'light' };
+    return { presetId: 'teddy', customAccent: null, mode: 'light' };
   }
 }
 
@@ -223,7 +258,7 @@ export function saveTheme(patch) {
 export function applyTheme(theme = getTheme()) {
   const isCustom = theme.presetId === 'custom';
   const preset = isCustom
-    ? THEME_PRESETS.find((p) => p.id === (theme.mode === 'dark' ? 'espresso' : 'rose')) || THEME_PRESETS[0]
+    ? THEME_PRESETS.find((p) => p.id === (theme.mode === 'dark' ? 'espresso' : 'teddy')) || THEME_PRESETS[0]
     : THEME_PRESETS.find((p) => p.id === theme.presetId) || THEME_PRESETS[0];
 
   const vars = { ...preset.vars };

@@ -1,28 +1,28 @@
 {
   "name": "Abuya's Closet",
   "short_name": "Abuya's",
-  "description": "A soft coquette Strawberry Rococo wardrobe & AI stylist for your favorite outfits.",
+  "description": "A cozy, minimalist pastel wardrobe & outfit planner.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#F9DCE6",
-  "theme_color": "#F9DCE6",
+  "background_color": "#F6EEE5",
+  "theme_color": "#FBF7F2",
   "icons": [
     {
-      "src": "icon-192.png",
+      "src": "icon-192.png?v=3",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icon-512.png",
+      "src": "icon-512.png?v=3",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icon-512.png",
+      "src": "icon-512.png?v=3",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
