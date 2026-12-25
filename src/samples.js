@@ -1,4 +1,4 @@
-// Charming inline SVG flat-lay starter pieces for Jagiya's Closet.
+// Charming inline SVG flat-lay starter pieces for Abuya's Closet.
 // Every piece uses transparent background so it blends cleanly onto hangers, drawers, and the moodboard canvas.
 
 function svgUrl(markup) {

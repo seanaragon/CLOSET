@@ -1,4 +1,4 @@
-// Free Offline Smart Stylist Engine for Jagiya's Closet
+// Free Offline Smart Stylist Engine for Abuya's Closet
 // Scores combinations strictly from existing closet items using color harmony, weather, vibe, and wear freshness.
 
 const NEUTRALS = new Set(['white', 'cream', 'beige', 'black', 'gray', 'brown', 'gold']);

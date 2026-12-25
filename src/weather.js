@@ -1,6 +1,6 @@
 // Free Live Weather Auto-Match via Open-Meteo ($0, zero API key required)
 
-const CACHE_KEY = 'jagiyas_closet_weather_cache';
+const CACHE_KEY = 'abuyas_closet_weather_cache';
 const CACHE_TTL_MS = 30 * 60 * 1000;
 
 const WMO_LABELS = {

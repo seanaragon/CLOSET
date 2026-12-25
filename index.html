@@ -3,13 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-  <meta name="description" content="Jagiya's Closet — a minimal, swipeable modern wardrobe & AI stylist.">
+  <meta name="description" content="Abuya's Closet — a minimal, swipeable modern wardrobe & AI stylist.">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="apple-mobile-web-app-title" content="Jagiya's">
+  <meta name="apple-mobile-web-app-title" content="Abuya's">
   <meta name="theme-color" content="#FFFFFF">
-  <title>Jagiya's Closet</title>
+  <title>Abuya's Closet</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/png" href="icon-192.png">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -136,7 +136,7 @@
       <!-- Ultra-Clean Minimal Header -->
       <header class="app-header">
         <button class="brand-btn" id="closeDoorsBtn" type="button" title="Replay entrance">
-          <span class="brand-title">Jagiya's Closet</span>
+          <span class="brand-title">Abuya's Closet</span>
           <span class="brand-sub" id="itemCountLabel">Wardrobe</span>
         </button>
 
@@ -197,77 +197,34 @@
         </button>
       </nav>
 
-      <!-- Rich Boutique Double Armoire Doors Entrance -->
-      <div class="armoire-overlay" id="armoireOverlay" role="dialog" aria-label="Enter Jagiya's Closet">
+      <!-- Minimalist Modern Double Closet Doors Entrance -->
+      <div class="armoire-overlay" id="armoireOverlay" role="dialog" aria-label="Enter Abuya's Closet">
         <div class="armoire-glow"></div>
         <div class="armoire-stage">
-          <div class="armoire-crown">
-            <div class="crown-molding"></div>
-            <div class="crown-crest">✦</div>
-          </div>
+          <div class="armoire-casing-top"></div>
 
           <div class="armoire-frame">
             <div class="armoire-door armoire-door-left">
-              <div class="door-outer-trim">
-                <div class="door-window-arch">
-                  <div class="glass-silhouette silhouette-left" aria-hidden="true">
-                    <span class="sil-rod"></span>
-                    <span class="sil-garment sil-coat"></span>
-                    <span class="sil-garment sil-blouse"></span>
-                  </div>
-                  <span class="mullion mullion-v"></span>
-                  <span class="mullion mullion-h1"></span>
-                  <span class="mullion mullion-h2"></span>
-                </div>
-                <div class="door-lower-panel">
-                  <span class="panel-medallion">✿</span>
-                </div>
-              </div>
-              <div class="door-handle door-handle-left" aria-hidden="true">
-                <span class="handle-plate"></span>
-                <span class="handle-ring"></span>
-              </div>
+              <div class="shaker-panel"></div>
+              <span class="door-bar-handle door-bar-left" aria-hidden="true"></span>
             </div>
 
             <div class="armoire-door armoire-door-right">
-              <div class="door-outer-trim">
-                <div class="door-window-arch">
-                  <div class="glass-silhouette silhouette-right" aria-hidden="true">
-                    <span class="sil-rod"></span>
-                    <span class="sil-garment sil-dress"></span>
-                    <span class="sil-garment sil-cardigan"></span>
-                  </div>
-                  <span class="mullion mullion-v"></span>
-                  <span class="mullion mullion-h1"></span>
-                  <span class="mullion mullion-h2"></span>
-                </div>
-                <div class="door-lower-panel">
-                  <span class="panel-medallion">✿</span>
-                </div>
-              </div>
-              <div class="door-handle door-handle-right" aria-hidden="true">
-                <span class="handle-plate"></span>
-                <span class="handle-ring"></span>
-              </div>
+              <div class="shaker-panel"></div>
+              <span class="door-bar-handle door-bar-right" aria-hidden="true"></span>
             </div>
 
             <div class="armoire-center-clasp" id="armoirePlaque">
-              <div class="armoire-plaque">
-                <div class="armoire-plaque-inner">
-                  <span class="plaque-eyebrow">Private Wardrobe</span>
-                  <h1 class="entrance-title">Jagiya's<br>Closet</h1>
-                  <span class="plaque-divider">✦ ── ✦</span>
-                  <button class="entrance-enter-btn" id="openArmoireBtn" type="button">
-                    Open Closet
-                  </button>
-                  <span class="entrance-swipe-hint">Tap bow or swipe up</span>
-                </div>
+              <div class="door-title-block">
+                <h1 class="entrance-title">Abuya's Closet</h1>
+                <p class="entrance-caption">Private Wardrobe</p>
+                <button class="entrance-enter-btn" id="openArmoireBtn" type="button">Open</button>
+                <span class="entrance-swipe-hint">or swipe up</span>
               </div>
-              <svg class="plaque-bow" viewBox="0 0 96 52" aria-hidden="true"><use href="#icon-clasp-bow"/></svg>
             </div>
           </div>
 
-          <div class="armoire-plinth"></div>
+          <div class="armoire-casing-bottom"></div>
         </div>
       </div>
 

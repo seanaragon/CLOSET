@@ -18,7 +18,7 @@ import { openSettingsModal, renderLookbookView } from './ui/lookbook-view.js';
 import { renderOutfitView } from './ui/outfit-view.js';
 import { renderStylistView } from './ui/stylist-view.js';
 
-const APP_VERSION = '1.4.1';
+const APP_VERSION = '1.5.0';
 const TAB_ORDER = ['closet', 'outfit', 'stylist', 'lookbook'];
 
 const state = {
@@ -421,7 +421,7 @@ const updateApi = {
     }
 
     if (found) {
-      this.showPopup(this.remoteInfo || { version: 'New', notes: ['A newer version of Jagiya\'s Closet is ready.'] });
+      this.showPopup(this.remoteInfo || { version: 'New', notes: ['A newer version of Abuya\'s Closet is ready.'] });
       return true;
     }
     return manual ? false : false;

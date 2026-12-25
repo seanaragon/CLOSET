@@ -216,7 +216,7 @@ export function openSettingsModal(ctx) {
 
           <div class="settings-card">
             <h3>App Version &amp; Updates</h3>
-            <p class="settings-note">Running <strong>v${esc(ctx.appVersion)}</strong> · Strawberry Rococo Edition.<br>Whenever a new version is pushed to GitHub, a pop-up invites you to update safely.</p>
+            <p class="settings-note">Running <strong>v${esc(ctx.appVersion)}</strong> · Abuya's Closet.<br>Whenever a new version is pushed to GitHub, a pop-up invites you to update safely.</p>
             <div class="settings-btn-row">
               <button class="btn-primary btn-sm" id="checkUpdateBtn" type="button">Check for Updates</button>
             </div>
@@ -284,7 +284,7 @@ export function openSettingsModal(ctx) {
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = `jagiyas-closet-backup-${new Date().toISOString().slice(0, 10)}.json`;
+            a.download = `abuyas-closet-backup-${new Date().toISOString().slice(0, 10)}.json`;
             a.click();
             setTimeout(() => URL.revokeObjectURL(url), 1000);
             ctx.toast('Backup downloaded! 💕');

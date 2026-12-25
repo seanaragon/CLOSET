@@ -369,6 +369,10 @@ export function renderOutfitView(container, ctx) {
         canvasEl.querySelectorAll('.canvas-piece').forEach((node) => {
           node.classList.toggle('is-selected', node.dataset.uid === uid);
         });
+        const scaleEl = container.querySelector('#canvasScaleInput');
+        const rotEl = container.querySelector('#canvasRotInput');
+        if (scaleEl) scaleEl.value = piece.scale;
+        if (rotEl) rotEl.value = piece.rot;
         const startX = e.clientX;
         const startY = e.clientY;
         const origX = piece.x;

@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Jagiya's Closet — v1.3.0 Ultra-Minimal Studio + Swipe Pager
+   Abuya's Closet — v1.5.0 Ultra-Minimal Studio + Swipe Pager
    ========================================================================== */
 
 :root {
@@ -276,7 +276,7 @@ svg use { pointer-events: none; }
 .dock-fab:active { transform: scale(0.91); }
 
 /* ==========================================================================
-   Rich Boutique Double Armoire Doors Entrance
+   Minimalist Modern Architectural Double Closet Doors
    ========================================================================== */
 .armoire-overlay {
   position: absolute;
@@ -284,13 +284,11 @@ svg use { pointer-events: none; }
   z-index: 60;
   perspective: 1400px;
   cursor: pointer;
-  background: #F5E5EA;
-  transition: opacity 0.55s ease, visibility 0.55s ease, background 0.35s ease;
+  background: #F6F0F2;
+  transition: opacity 0.5s ease, visibility 0.5s ease, background 0.35s ease;
 }
 
-.armoire-overlay.is-opening {
-  background: transparent;
-}
+.armoire-overlay.is-opening { background: transparent; }
 
 .armoire-overlay.is-hidden {
   opacity: 0;
@@ -301,15 +299,13 @@ svg use { pointer-events: none; }
 .armoire-glow {
   position: absolute;
   inset: 0;
-  background: radial-gradient(circle at 50% 45%, rgba(255, 243, 212, 0.96) 0%, rgba(252, 232, 239, 0.48) 46%, rgba(62, 34, 46, 0.14) 100%);
+  background: radial-gradient(circle at 50% 48%, rgba(255, 252, 244, 0.94) 0%, rgba(248, 238, 242, 0.35) 55%, transparent 100%);
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.55s ease;
+  transition: opacity 0.5s ease;
 }
 
-.armoire-overlay.is-opening .armoire-glow {
-  opacity: 1;
-}
+.armoire-overlay.is-opening .armoire-glow { opacity: 1; }
 
 .armoire-stage {
   position: relative;
@@ -320,46 +316,22 @@ svg use { pointer-events: none; }
   transform-style: preserve-3d;
 }
 
-.armoire-crown {
-  position: relative;
-  z-index: 4;
+.armoire-casing-top {
   flex-shrink: 0;
-  height: calc(36px + var(--safe-top));
+  height: calc(12px + var(--safe-top));
   padding-top: var(--safe-top);
-  background:
-    linear-gradient(180deg, #FBF4EE 0%, #EFE1D8 48%, #DEC7B9 82%, #C9AD9A 100%);
-  border-bottom: 2px solid #C4A276;
-  box-shadow: 0 10px 22px -12px rgba(62, 34, 46, 0.42);
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  transition: opacity 0.4s ease 0.45s;
+  background: linear-gradient(180deg, #EEE5E7, #E2D6D9);
+  border-bottom: 1px solid rgba(29, 22, 26, 0.08);
+  transition: opacity 0.35s ease 0.45s;
 }
 
-.crown-molding {
-  position: absolute;
-  left: 12px;
-  right: 12px;
-  bottom: 8px;
-  height: 6px;
-  border-radius: 999px;
-  background: linear-gradient(180deg, rgba(255, 253, 251, 0.85), rgba(196, 162, 118, 0.35));
-}
-
-.crown-crest {
-  position: relative;
-  z-index: 2;
-  margin-bottom: -10px;
-  width: 28px;
-  height: 20px;
-  border-radius: 50%;
-  background: linear-gradient(145deg, #F2DEC0, #C4A276);
-  color: #FFFDFB;
-  font-size: 11px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 3px 8px rgba(62, 34, 46, 0.25);
+.armoire-casing-bottom {
+  flex-shrink: 0;
+  height: calc(14px + var(--safe-bottom));
+  padding-bottom: var(--safe-bottom);
+  background: linear-gradient(180deg, #E6DADF, #DDD0D4);
+  border-top: 1px solid rgba(255, 255, 255, 0.72);
+  transition: opacity 0.35s ease 0.45s;
 }
 
 .armoire-frame {
@@ -376,289 +348,128 @@ svg use { pointer-events: none; }
   position: relative;
   flex: 1;
   height: 100%;
-  padding: 18px 10px 18px;
-  background:
-    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.22) 0, rgba(255, 255, 255, 0.22) 2px, transparent 2px, transparent 16px),
-    linear-gradient(180deg, #FDF4F6 0%, #F5E3E8 52%, #EED8E0 100%);
-  box-shadow: inset 0 0 28px rgba(138, 92, 108, 0.12);
+  padding: 24px 18px;
+  background: linear-gradient(180deg, #FBF7F8 0%, #F4ECEF 100%);
   transform-style: preserve-3d;
-  transition: transform 1.02s cubic-bezier(0.22, 0.9, 0.26, 1), opacity 0.42s ease 0.62s;
+  transition: transform 0.96s cubic-bezier(0.22, 0.9, 0.26, 1), opacity 0.4s ease 0.56s;
 }
 
 .armoire-door-left {
   transform-origin: left center;
-  border-right: 1.5px solid rgba(164, 128, 86, 0.55);
-  padding-right: 7px;
+  border-right: 1px solid rgba(29, 22, 26, 0.09);
+  padding-right: 26px;
 }
 
 .armoire-door-right {
   transform-origin: right center;
-  border-left: 1.5px solid rgba(255, 255, 255, 0.72);
-  padding-left: 7px;
+  border-left: 1px solid rgba(255, 255, 255, 0.88);
+  padding-left: 26px;
 }
 
-.armoire-overlay.is-opening .armoire-door-left { transform: rotateY(-108deg); opacity: 0; }
-.armoire-overlay.is-opening .armoire-door-right { transform: rotateY(108deg); opacity: 0; }
-.armoire-overlay.is-opening .armoire-crown,
-.armoire-overlay.is-opening .armoire-plinth { opacity: 0; }
+.armoire-overlay.is-opening .armoire-door-left { transform: rotateY(-106deg); opacity: 0; }
+.armoire-overlay.is-opening .armoire-door-right { transform: rotateY(106deg); opacity: 0; }
+.armoire-overlay.is-opening .armoire-casing-top,
+.armoire-overlay.is-opening .armoire-casing-bottom { opacity: 0; }
 
-.door-outer-trim {
+/* Single Clean Recessed Shaker-Style Architectural Panel */
+.shaker-panel {
+  width: 100%;
   height: 100%;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  padding: 10px;
-  border-radius: 10px;
-  border: 1px solid rgba(196, 162, 118, 0.42);
-  background: rgba(255, 250, 251, 0.35);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), inset 0 0 0 1px rgba(255, 255, 255, 0.55);
-}
-
-/* Arched Frosted French Glass Pane with Backlit Garment Silhouettes */
-.door-window-arch {
-  position: relative;
-  flex: 1.65;
-  overflow: hidden;
-  border-radius: 96px 96px 6px 6px;
-  border: 2px solid #C9A97E;
-  background:
-    radial-gradient(ellipse 90% 55% at 50% 18%, #FFF9E8 0%, #F9ECF1 58%, #EFDCE4 100%);
+  border-radius: 6px;
+  background: linear-gradient(180deg, #F7F0F2 0%, #F1E7EB 100%);
+  border: 1px solid rgba(29, 22, 26, 0.055);
   box-shadow:
-    inset 0 10px 24px rgba(154, 108, 122, 0.16),
-    inset 0 0 0 3px rgba(255, 255, 255, 0.72);
+    inset 0 2px 10px rgba(29, 22, 26, 0.04),
+    0 1px 0 rgba(255, 255, 255, 0.9);
 }
 
-.door-window-arch::after {
-  content: '';
+/* Sleek Vertical Brushed-Champagne Bar Handles (cleanly positioned below center text) */
+.door-bar-handle {
   position: absolute;
-  inset: 0;
-  background:
-    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.24) 0px, rgba(255, 255, 255, 0.24) 2px, transparent 2px, transparent 10px),
-    linear-gradient(130deg, rgba(255, 255, 255, 0.42) 0%, transparent 45%, rgba(255, 255, 255, 0.16) 100%);
-  backdrop-filter: blur(2.5px);
-  -webkit-backdrop-filter: blur(2.5px);
-  pointer-events: none;
-}
-
-.glass-silhouette {
-  position: absolute;
-  inset: 0;
-  opacity: 0.24;
-  pointer-events: none;
-}
-
-.sil-rod {
-  position: absolute;
-  top: 24%;
-  left: 0;
-  right: 0;
-  height: 4px;
-  background: #A8845A;
-}
-
-.sil-garment {
-  position: absolute;
-  top: 27%;
-  filter: blur(2.5px);
-}
-
-.sil-coat {
-  left: 14%;
-  width: 38%;
-  height: 52%;
-  border-radius: 18px 18px 4px 4px;
-  background: linear-gradient(180deg, #D5B698, #BC9882);
-}
-
-.sil-blouse {
-  right: 12%;
-  width: 34%;
-  height: 36%;
-  border-radius: 16px 16px 6px 6px;
-  background: linear-gradient(180deg, #DFA4B8, #C9869D);
-}
-
-.sil-dress {
-  left: 14%;
-  width: 36%;
-  height: 60%;
-  border-radius: 14px 14px 44% 44%;
-  background: linear-gradient(180deg, #DF9FB5, #C77C97);
-}
-
-.sil-cardigan {
-  right: 12%;
-  width: 34%;
-  height: 42%;
-  border-radius: 18px 18px 6px 6px;
-  background: linear-gradient(180deg, #DFC6AA, #C6AA8B);
-}
-
-/* Champagne French Window Mullions */
-.mullion {
-  position: absolute;
-  z-index: 2;
-  background: rgba(201, 169, 126, 0.72);
-  pointer-events: none;
-}
-.mullion-v { left: 50%; top: 0; bottom: 0; width: 2px; transform: translateX(-50%); }
-.mullion-h1 { left: 0; right: 0; top: 38%; height: 2px; }
-.mullion-h2 { left: 0; right: 0; top: 70%; height: 2px; }
-
-/* Lower Recessed Wainscoting Panel */
-.door-lower-panel {
-  flex: 0.78;
-  border-radius: 8px;
-  border: 1.5px solid rgba(196, 162, 118, 0.58);
-  background: linear-gradient(180deg, #FDF7F9 0%, #F2DFE6 100%);
-  box-shadow:
-    inset 0 0 0 6px rgba(255, 250, 252, 0.75),
-    inset 0 0 0 7px rgba(196, 162, 118, 0.32);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.panel-medallion {
-  font-size: 20px;
-  color: rgba(196, 162, 118, 0.65);
-}
-
-/* Antique Gold Drop-Ring Door Handles (positioned cleanly beside/below plaque) */
-.door-handle {
-  position: absolute;
-  top: 67%;
-  z-index: 4;
-  transform: translateY(-50%);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-.door-handle-left { right: 12px; }
-.door-handle-right { left: 12px; }
-
-.handle-plate {
-  width: 10px;
-  height: 36px;
+  top: 66%;
+  width: 3.5px;
+  height: 74px;
   border-radius: 999px;
-  background: linear-gradient(180deg, #F4E1C1 0%, #C4A276 55%, #9B7441 100%);
-  box-shadow: 0 3px 8px rgba(62, 34, 46, 0.3);
+  transform: translateY(-50%);
+  background: linear-gradient(180deg, #E2CFAF 0%, #C4A276 50%, #A98659 100%);
+  box-shadow: 0 2px 8px rgba(29, 22, 26, 0.16);
 }
-.handle-ring {
-  width: 15px;
-  height: 15px;
-  margin-top: -12px;
-  border-radius: 50%;
-  border: 2.5px solid #C4A276;
-  background: transparent;
-  box-shadow: 0 2px 6px rgba(62, 34, 46, 0.25);
-}
+.door-bar-left { right: 11px; }
+.door-bar-right { left: 11px; }
 
-/* Bottom Sculpted Plinth */
-.armoire-plinth {
-  flex-shrink: 0;
-  height: calc(20px + var(--safe-bottom));
-  padding-bottom: var(--safe-bottom);
-  background: linear-gradient(180deg, #DEC7B9 0%, #C9AD9A 55%, #B59581 100%);
-  border-top: 1.5px solid #EBD7C0;
-  transition: opacity 0.4s ease 0.45s;
-}
-
-/* Center Porcelain & Gold Cameo Plaque */
+/* Minimal Floating Center Title Block */
 .armoire-center-clasp {
   position: absolute;
   left: 50%;
-  top: 40%;
+  top: 41%;
   z-index: 6;
   transform: translate(-50%, -50%);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  transition: transform 0.48s var(--ease), opacity 0.32s ease;
+  transition: transform 0.44s var(--ease), opacity 0.28s ease;
 }
 
 .armoire-overlay.is-opening .armoire-center-clasp {
-  transform: translate(-50%, -55%) scale(0.88);
+  transform: translate(-50%, -54%) scale(0.92);
   opacity: 0;
   pointer-events: none;
 }
 
-.armoire-plaque {
-  width: 214px;
-  padding: 8px;
-  border-radius: 999px;
-  background: linear-gradient(145deg, #F6E4C5 0%, #C4A276 52%, #9B7441 100%);
-  box-shadow:
-    0 20px 44px -14px rgba(62, 34, 46, 0.45),
-    0 0 0 2.5px rgba(255, 250, 246, 0.92);
-}
-
-.armoire-plaque-inner {
+.door-title-block {
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
-  padding: 28px 16px 24px;
-  border-radius: 999px;
-  background: radial-gradient(circle at 50% 30%, #FFFFFF 0%, #FFF5F8 64%, #F7E1E9 100%);
-  border: 1px dashed rgba(196, 162, 118, 0.65);
-}
-
-.plaque-eyebrow {
-  font-size: 9px;
-  font-weight: 700;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: #9B7441;
+  width: 248px;
+  padding: 28px 20px;
+  border-radius: 28px;
+  background: rgba(255, 253, 254, 0.86);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.96);
+  box-shadow: 0 18px 44px -22px rgba(29, 22, 26, 0.2);
 }
 
 .entrance-title {
-  margin: 8px 0 4px;
+  margin: 0;
   font-family: var(--font-display);
   font-size: 40px;
-  font-weight: 600;
+  font-weight: 500;
   font-style: italic;
-  line-height: 0.94;
+  line-height: 1;
   letter-spacing: -0.02em;
-  color: #361E28;
+  color: var(--ink);
+  white-space: nowrap;
 }
 
-.plaque-divider {
-  margin: 5px 0 12px;
-  font-size: 10px;
+.entrance-caption {
+  margin: 7px 0 22px;
+  font-size: 11px;
+  font-weight: 600;
   letter-spacing: 0.14em;
-  color: #C4A276;
+  text-transform: uppercase;
+  color: var(--ink-3);
 }
 
 .entrance-enter-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 10px 26px;
+  padding: 11px 36px;
   border-radius: 999px;
-  font-size: 13px;
+  font-size: 13.5px;
   font-weight: 600;
   color: #FFFFFF;
-  background: linear-gradient(135deg, #E596B3 0%, #D1688C 100%);
-  box-shadow: 0 8px 18px -6px rgba(196, 92, 128, 0.6);
+  background: var(--ink);
+  box-shadow: 0 10px 24px -10px rgba(29, 22, 26, 0.45);
   transition: transform 0.16s var(--ease);
 }
 
 .entrance-enter-btn:active { transform: scale(0.95); }
 
 .entrance-swipe-hint {
-  margin-top: 9px;
-  font-size: 10px;
+  margin-top: 12px;
+  font-size: 10.5px;
   font-weight: 500;
-  color: #8F7680;
-}
-
-.plaque-bow {
-  width: 96px;
-  height: 52px;
-  margin-top: -22px;
-  filter: drop-shadow(0 6px 10px rgba(62, 34, 46, 0.25));
-  pointer-events: none;
+  color: var(--ink-3);
 }
 
 /* ==========================================================================

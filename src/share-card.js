@@ -67,7 +67,7 @@ export async function exportOutfitCard({ name = 'My Look', occasion = '', items 
   ctx.textAlign = 'center';
   ctx.fillStyle = '#231A1F';
   ctx.font = 'italic 600 54px "Cormorant Garamond", Georgia, serif';
-  ctx.fillText("Jagiya's Closet", W / 2, 146);
+  ctx.fillText("Abuya's Closet", W / 2, 146);
 
   ctx.fillStyle = '#9C9096';
   ctx.font = '600 20px "Plus Jakarta Sans", -apple-system, sans-serif';
@@ -137,12 +137,12 @@ export async function exportOutfitCard({ name = 'My Look', occasion = '', items 
   const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
   if (!blob) throw new Error('Could not generate outfit card image.');
 
-  const filename = `jagiyas-look-${slugify(name)}.png`;
+  const filename = `abuyas-look-${slugify(name)}.png`;
   const file = new File([blob], filename, { type: 'image/png' });
 
   if (navigator.canShare && navigator.canShare({ files: [file] }) && navigator.share) {
     try {
-      await navigator.share({ files: [file], title: `${name} — Jagiya's Closet` });
+      await navigator.share({ files: [file], title: `${name} — Abuya's Closet` });
       return 'shared';
     } catch (err) {
       if (err && err.name === 'AbortError') return 'cancelled';

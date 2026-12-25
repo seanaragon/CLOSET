@@ -1,6 +1,6 @@
 import { SAMPLE_ITEMS } from './samples.js';
 
-const DB_NAME = 'jagiyas-closet-db';
+const DB_NAME = 'abuyas-closet-db';
 const DB_VERSION = 1;
 const STORE_ITEMS = 'items';
 const STORE_OUTFITS = 'outfits';
@@ -203,7 +203,7 @@ export async function exportBackup() {
     getAllOOTD()
   ]);
   return {
-    app: "Jagiya's Closet",
+    app: "Abuya's Closet",
     backupVersion: 1,
     exportedAt: new Date().toISOString(),
     items,
@@ -214,7 +214,7 @@ export async function exportBackup() {
 
 export async function importBackup(data, mode = 'merge') {
   if (!data || typeof data !== 'object' || !Array.isArray(data.items)) {
-    throw new Error('This file does not look like a valid Jagiya\'s Closet backup.');
+    throw new Error('This file does not look like a valid Abuya\'s Closet backup.');
   }
   const db = await openDB();
   const tx = db.transaction([STORE_ITEMS, STORE_OUTFITS, STORE_OOTD], 'readwrite');
@@ -250,7 +250,7 @@ export async function importBackup(data, mode = 'merge') {
 }
 
 // Local preferences (small settings stored outside IndexedDB)
-const PREFS_KEY = 'jagiyas_closet_prefs';
+const PREFS_KEY = 'abuyas_closet_prefs';
 const DEFAULT_PREFS = {
   showDoorsOnLaunch: true,
   sparklesEnabled: true

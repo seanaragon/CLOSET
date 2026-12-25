@@ -310,6 +310,7 @@ export function renderClosetView(container, ctx) {
   if (searchInput) {
     searchInput.addEventListener('input', () => {
       state.closetSearch = searchInput.value;
+      ctx.updateHeaderMeta?.();
       const pos = searchInput.selectionStart;
       renderClosetView(container, ctx);
       const next = container.querySelector('#closetSearchInput');
@@ -321,6 +322,7 @@ export function renderClosetView(container, ctx) {
   }
   container.querySelector('#favOnlyBtn')?.addEventListener('click', () => {
     state.favOnly = !state.favOnly;
+    ctx.updateHeaderMeta?.();
     renderClosetView(container, ctx);
   });
 
