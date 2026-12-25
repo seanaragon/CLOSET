@@ -82,12 +82,13 @@ export function renderCalendarView(container, ctx) {
     const isSel = key === state.calSelectedDate;
     const hasPhoto = !!entry?.photo;
     const hasContent = !!(entry && (entry.outfitName || (entry.itemIds || []).length || entry.note || entry.mood));
+    const isPending = entry?.status === 'pending';
 
     cells.push(`
       <button class="cal-cell ${isToday ? 'is-today' : ''} ${isSel ? 'is-selected' : ''} ${hasPhoto ? 'has-photo' : ''}" data-cal-day="${key}" type="button" aria-label="${formatPrettyDate(key)}">
         ${hasPhoto ? `<img class="cal-cell-thumb" src="${esc(entry.photo)}" alt="">` : ''}
         <span class="cal-cell-num">${d}</span>
-        ${!hasPhoto && hasContent ? '<span class="cal-cell-dot"></span>' : ''}
+        ${!hasPhoto && hasContent ? `<span class="cal-cell-dot ${isPending ? 'is-pending' : ''}"></span>` : ''}
       </button>
     `);
   }
@@ -114,16 +115,30 @@ export function renderCalendarView(container, ctx) {
       <div class="cal-grid">
         ${cells.join('')}
       </div>
+
+      <div class="cal-legend">
+        <span class="cal-legend-item"><span class="cal-legend-dot is-worn"></span>Worn</span>
+        <span class="cal-legend-item"><span class="cal-legend-dot is-pending"></span>Pending</span>
+      </div>
     </div>
 
     <div class="diary-card">
       <div class="diary-card-head">
         <div>
           <div class="diary-date">${esc(formatPrettyDate(state.calSelectedDate))}</div>
-          ${selEntry?.mood ? `<span class="diary-mood-pill">${esc(selEntry.mood)}</span>` : ''}
+          <div style="display:flex;flex-wrap:wrap;gap:5px;align-items:center;">
+            ${selEntry?.status === 'pending' ? `<span class="diary-pending-pill"><span class="pending-dot"></span>Pending</span>` : ''}
+            ${selEntry?.mood ? `<span class="diary-mood-pill">${esc(selEntry.mood)}</span>` : ''}
+          </div>
         </div>
         <button class="btn-primary btn-sm" id="diaryEditBtn" type="button">${selEntry ? 'Edit Diary' : 'Add Entry'}</button>
       </div>
+
+      ${selEntry?.status === 'pending' ? `
+        <button class="btn-secondary btn-full" id="diaryMarkWornBtn" type="button" style="margin-bottom:12px;">
+          Mark as Worn
+        </button>
+      ` : ''}
 
       ${selEntry ? `
         ${selEntry.photo ? `
@@ -190,6 +205,10 @@ export function renderCalendarView(container, ctx) {
     openDiaryEntryModal(state.calSelectedDate, ctx);
   });
 
+  container.querySelector('#diaryMarkWornBtn')?.addEventListener('click', async () => {
+    await ctx.markDayWorn(state.calSelectedDate);
+  });
+
   container.querySelector('#diaryViewOutfitBtn')?.addEventListener('click', () => {
     if (linkedOutfit) {
       ctx.openLookViewer(linkedOutfit);
@@ -221,6 +240,7 @@ export function openDiaryEntryModal(dateStr, ctx, prefill = null) {
   const itemsById = new Map(items.map((i) => [i.id, i]));
 
   let photo = prefill?.photo !== undefined ? prefill.photo : (existing?.photo || null);
+  let status = prefill?.status || existing?.status || (dateStr > getLocalDateKey() ? 'pending' : 'worn');
   let outfitId = prefill?.outfitId !== undefined ? prefill.outfitId : (existing?.outfitId || null);
   let outfitName = prefill?.outfitName !== undefined ? prefill.outfitName : (existing?.outfitName || '');
   let selectedItemIds = new Set(prefill?.itemIds || existing?.itemIds || []);
@@ -245,6 +265,11 @@ export function openDiaryEntryModal(dateStr, ctx, prefill = null) {
 
       const draw = () => {
         bodyEl.innerHTML = `
+          <div class="seg-tabs" style="margin-bottom:12px;">
+            <button class="seg-tab ${status === 'worn' ? 'active' : ''}" data-dstatus="worn" type="button">Worn</button>
+            <button class="seg-tab ${status === 'pending' ? 'active' : ''}" data-dstatus="pending" type="button">Pending</button>
+          </div>
+
           <div class="form-group">
             <span class="field-label">Outfit Photo</span>
             ${photo ? `
@@ -385,9 +410,17 @@ export function openDiaryEntryModal(dateStr, ctx, prefill = null) {
           note = e.target.value;
         });
 
+        bodyEl.querySelectorAll('[data-dstatus]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            status = btn.dataset.dstatus;
+            draw();
+          });
+        });
+
         bodyEl.querySelector('#saveDiaryBtn')?.addEventListener('click', async () => {
           await ctx.saveDiary({
             date: dateStr,
+            status,
             photo,
             outfitId,
             outfitName: outfitName || (selectedItemIds.size ? 'Daily Look' : ''),

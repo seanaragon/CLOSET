@@ -14,6 +14,99 @@ function esc(str = '') {
   }[c]));
 }
 
+function formatShortDate(key) {
+  const [y, m, d] = String(key || '').split('-').map((n) => parseInt(n, 10));
+  if (!y || !m || !d) return key || '';
+  return new Date(y, m - 1, d).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+}
+
+function getOffsetDateKey(daysAhead = 1) {
+  const d = new Date();
+  d.setDate(d.getDate() + daysAhead);
+  return getLocalDateKey(d);
+}
+
+function getNextWeekdayKey(targetDow) {
+  const d = new Date();
+  const diff = (targetDow - d.getDay() + 7) % 7 || 7;
+  d.setDate(d.getDate() + diff);
+  return getLocalDateKey(d);
+}
+
+export function openPlanLookModal(look, ctx) {
+  let dateVal = look.pendingDate || getOffsetDateKey(1);
+  const tomorrowKey = getOffsetDateKey(1);
+  const satKey = getNextWeekdayKey(6);
+  const monKey = getNextWeekdayKey(1);
+
+  ctx.openModal({
+    title: 'Plan Outfit',
+    render(bodyEl, close) {
+      const draw = () => {
+        bodyEl.innerHTML = `
+          <p style="margin:0 0 12px;font-size:12.5px;color:var(--ink-2);">
+            Mark <strong>${esc(look.name)}</strong> as <strong>Pending</strong> for a specific day. It will appear on your Calendar with a blue dot.
+          </p>
+
+          <div class="form-group">
+            <span class="field-label">Quick Pick</span>
+            <div class="pill-wrap">
+              <button class="chip ${dateVal === tomorrowKey ? 'active' : ''}" data-plan-preset="${tomorrowKey}" type="button">Tomorrow</button>
+              <button class="chip ${dateVal === satKey ? 'active' : ''}" data-plan-preset="${satKey}" type="button">This Weekend</button>
+              <button class="chip ${dateVal === monKey ? 'active' : ''}" data-plan-preset="${monKey}" type="button">Next Monday</button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="field-label" for="planDateInput">Date</label>
+            <input class="text-input" id="planDateInput" type="date" value="${esc(dateVal)}">
+          </div>
+
+          <button class="btn-primary btn-full" id="confirmPlanBtn" type="button" style="background:linear-gradient(135deg,#6FA7E6 0%,#4E8FD8 100%);">
+            ${look.pendingDate ? 'Update Pending Date' : 'Mark Pending'}
+          </button>
+
+          ${look.pendingDate ? `
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;">
+              <button class="btn-secondary btn-sm" id="planMarkWornBtn" type="button">Mark as Worn</button>
+              <button class="btn-ghost btn-sm" id="planClearBtn" type="button" style="color:var(--ink-3);">Remove Pending</button>
+            </div>
+          ` : ''}
+        `;
+
+        bodyEl.querySelectorAll('[data-plan-preset]').forEach((b) => {
+          b.addEventListener('click', () => {
+            dateVal = b.dataset.planPreset;
+            draw();
+          });
+        });
+        bodyEl.querySelector('#planDateInput')?.addEventListener('change', (e) => {
+          dateVal = e.target.value;
+          draw();
+        });
+        bodyEl.querySelector('#confirmPlanBtn')?.addEventListener('click', async () => {
+          if (!dateVal) {
+            ctx.toast('Please pick a date.');
+            return;
+          }
+          await ctx.planLook(look, dateVal);
+          ctx.burstSparkles();
+          close();
+        });
+        bodyEl.querySelector('#planMarkWornBtn')?.addEventListener('click', async () => {
+          await ctx.markDayWorn(look.pendingDate);
+          close();
+        });
+        bodyEl.querySelector('#planClearBtn')?.addEventListener('click', async () => {
+          await ctx.unplanLook(look);
+          close();
+        });
+      };
+      draw();
+    }
+  });
+}
+
 export function renderLookbookView(container, ctx) {
   const { state } = ctx;
   if (!state.looksSubTab) state.looksSubTab = 'looks';
@@ -22,7 +115,11 @@ export function renderLookbookView(container, ctx) {
   const outfits = state.outfits || [];
   const ootd = state.ootd || [];
   const filterOcc = state.lookFilter || 'all';
-  const filtered = filterOcc === 'all' ? outfits : outfits.filter((o) => o.occasion === filterOcc);
+  const filtered = filterOcc === 'all'
+    ? outfits
+    : filterOcc === 'pending'
+      ? outfits.filter((o) => !!o.pendingDate)
+      : outfits.filter((o) => o.occasion === filterOcc);
 
   container.innerHTML = `
     <div class="seg-tabs seg-tabs-3" style="margin-bottom:12px;">
@@ -61,17 +158,20 @@ export function renderLookbookView(container, ctx) {
       <div class="ootd-strip">
         ${ootd.slice(0, 7).map((entry) => `
           <button class="ootd-chip" data-jump-date="${esc(entry.date)}" type="button" style="text-align:left;">
-            <strong>${esc(entry.date)}</strong>
-            <span>${esc(entry.outfitName || entry.mood || 'Entry')}</span>
+            <strong style="display:flex;align-items:center;gap:5px;">
+              <span class="pending-dot ${entry.status === 'pending' ? '' : 'is-worn-dot'}"></span>
+              ${esc(entry.date)}
+            </strong>
+            <span>${esc(entry.outfitName || entry.mood || (entry.status === 'pending' ? 'Pending' : 'Entry'))}</span>
           </button>
         `).join('')}
       </div>
     ` : ''}
 
     <div class="pill-row" style="margin-bottom:10px;">
-      ${['all', 'cafe', 'date', 'casual', 'dressy', 'office', 'cozy'].map((o) => `
+      ${['all', 'pending', 'cafe', 'date', 'casual', 'dressy', 'office', 'cozy'].map((o) => `
         <button class="chip ${filterOcc === o ? 'active' : ''}" data-lfilter="${o}" type="button" style="text-transform:capitalize;">
-          ${o === 'all' ? 'All Looks' : o}
+          ${o === 'all' ? 'All Looks' : o === 'pending' ? `Pending` : o}
         </button>
       `).join('')}
     </div>
@@ -88,9 +188,13 @@ export function renderLookbookView(container, ctx) {
                   </div>
                   <h3 class="look-name">${esc(look.name)}</h3>
                   <div class="look-occasion" style="text-transform:capitalize;">${esc(look.occasion || 'saved')} · ${lookItems.length} pieces</div>
+                  ${look.pendingDate ? `<div class="pending-badge"><span class="pending-dot"></span>Pending · ${esc(formatShortDate(look.pendingDate))}</div>` : ''}
                 </button>
                 <div class="look-actions">
-                  <button class="btn-primary btn-sm" data-wore="${esc(look.id)}" type="button" style="flex:1;padding:6px 10px;font-size:11px;">Wore Today</button>
+                  <button class="btn-primary btn-sm" data-wore="${esc(look.id)}" type="button" style="flex:1;padding:6px 8px;font-size:10.5px;">Wore Today</button>
+                  <button class="pending-plan-btn ${look.pendingDate ? 'is-active' : ''}" data-plan-look="${esc(look.id)}" type="button" title="${look.pendingDate ? 'Change Pending date' : 'Mark Pending for a date'}" aria-label="Plan look">
+                    <svg viewBox="0 0 24 24"><use href="#icon-calendar"/></svg>
+                  </button>
                   <button class="share-icon-btn" data-share-look="${esc(look.id)}" type="button" title="Share Outfit Card" aria-label="Share Outfit Card">
                     <svg viewBox="0 0 24 24"><use href="#icon-share"/></svg>
                   </button>
@@ -105,8 +209,8 @@ export function renderLookbookView(container, ctx) {
           <div class="empty-icon-bubble">
             <svg viewBox="0 0 24 24"><use href="#icon-heart"/></svg>
           </div>
-          <h3 class="section-heading">No Saved Looks Yet</h3>
-          <p class="section-sub">Compose an outfit in the Outfits tab or save a suggestion from your Stylist.</p>
+          <h3 class="section-heading">${filterOcc === 'pending' ? 'No Pending Looks' : 'No Saved Looks Yet'}</h3>
+          <p class="section-sub">${filterOcc === 'pending' ? 'Tap the calendar icon on any saved look to plan it for an upcoming day.' : 'Compose an outfit in the Outfits tab or use Help Me Generate.'}</p>
         </div>`
     }
   `;
@@ -143,6 +247,13 @@ export function renderLookbookView(container, ctx) {
       if (!look) return;
       await ctx.logLookToday(look);
       ctx.burstSparkles();
+    });
+  });
+
+  subEl.querySelectorAll('[data-plan-look]').forEach((b) => {
+    b.addEventListener('click', () => {
+      const look = outfits.find((o) => o.id === b.dataset.planLook);
+      if (look) openPlanLookModal(look, ctx);
     });
   });
 
@@ -266,6 +377,7 @@ export function openLookViewerModal(look, ctx, { previewOnly = false, onRequestS
             ${look.occasion ? `<span class="tag-pill">${esc(look.occasion)}</span>` : ''}
             <span class="tag-pill">${lookItems.length} piece${lookItems.length === 1 ? '' : 's'}</span>
             <span class="tag-pill">${esc(dateLabel)}</span>
+            ${look.pendingDate ? `<span class="tag-pill is-pending-pill"><span class="pending-dot"></span>Pending · ${esc(formatShortDate(look.pendingDate))}</span>` : ''}
           </div>
 
           ${lookItems.length ? `
@@ -290,18 +402,22 @@ export function openLookViewerModal(look, ctx, { previewOnly = false, onRequestS
               </div>`
             : `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
                 <button class="btn-primary" id="viewerWoreBtn" type="button">Wore Today</button>
+                <button class="btn-secondary ${look.pendingDate ? 'is-pending-pill' : ''}" id="viewerPlanBtn" type="button">
+                  <svg viewBox="0 0 24 24"><use href="#icon-calendar"/></svg>
+                  ${look.pendingDate ? `Pending · ${esc(formatShortDate(look.pendingDate))}` : 'Pending'}
+                </button>
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
                 <button class="btn-secondary" id="viewerDiaryBtn" type="button">
                   <svg viewBox="0 0 24 24"><use href="#icon-camera"/></svg>
                   Log in Diary
                 </button>
-              </div>
-              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
                 <button class="btn-secondary" id="viewerShareBtn" type="button">
                   <svg viewBox="0 0 24 24"><use href="#icon-share"/></svg>
                   Share Card
                 </button>
-                <button class="btn-secondary" id="viewerEditBtn" type="button">Edit in Outfits</button>
               </div>
+              <button class="btn-secondary btn-full" id="viewerEditBtn" type="button">Edit in Outfits</button>
               <div style="text-align:center;margin-top:12px;">
                 ${confirmDel
                   ? `<div style="display:flex;gap:8px;justify-content:center;">
@@ -342,6 +458,11 @@ export function openLookViewerModal(look, ctx, { previewOnly = false, onRequestS
           await ctx.logLookToday(look);
           ctx.burstSparkles();
           close();
+        });
+
+        bodyEl.querySelector('#viewerPlanBtn')?.addEventListener('click', () => {
+          close();
+          openPlanLookModal(look, ctx);
         });
 
         bodyEl.querySelector('#viewerDiaryBtn')?.addEventListener('click', () => {

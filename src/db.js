@@ -122,7 +122,20 @@ export async function getAllOOTD() {
 }
 
 export async function logOOTD({ date, outfitId, outfitName, itemIds = [] }) {
-  return saveDiaryEntry({ date, outfitId, outfitName, itemIds });
+  const entryDate = date || getLocalDateKey();
+  const saved = await saveDiaryEntry({ date: entryDate, status: 'worn', outfitId, outfitName, itemIds });
+  if (outfitId) {
+    const db = await openDB();
+    const tx = db.transaction(STORE_OUTFITS, 'readwrite');
+    const store = tx.objectStore(STORE_OUTFITS);
+    const look = await reqPromise(store.get(outfitId));
+    if (look && look.pendingDate === entryDate) {
+      look.pendingDate = null;
+      store.put(look);
+    }
+    await txDone(tx);
+  }
+  return saved;
 }
 
 export async function saveDiaryEntry(entry = {}) {
@@ -133,12 +146,15 @@ export async function saveDiaryEntry(entry = {}) {
   const ootdStore = tx.objectStore(STORE_OOTD);
   const existing = await reqPromise(ootdStore.get(id));
 
-  const prevIds = new Set(existing?.itemIds || []);
+  const nextStatus = entry.status || existing?.status || 'worn';
+  const wasPending = existing?.status === 'pending';
+  const prevIds = wasPending ? new Set() : new Set(existing?.itemIds || []);
   const nextIds = Array.isArray(entry.itemIds) ? entry.itemIds : (existing?.itemIds || []);
 
   const record = {
     id,
     date: entryDate,
+    status: nextStatus,
     outfitId: entry.outfitId !== undefined ? entry.outfitId : (existing?.outfitId || null),
     outfitName: entry.outfitName !== undefined ? entry.outfitName : (existing?.outfitName || ''),
     itemIds: nextIds,
@@ -150,19 +166,100 @@ export async function saveDiaryEntry(entry = {}) {
 
   ootdStore.put(record);
 
-  // Only increment wearCount for newly added items on this date (never double-count on edits)
-  const itemStore = tx.objectStore(STORE_ITEMS);
-  for (const itemId of nextIds) {
-    if (prevIds.has(itemId)) continue;
-    const item = await reqPromise(itemStore.get(itemId));
-    if (item) {
-      item.wearCount = (item.wearCount || 0) + 1;
-      item.lastWorn = entryDate;
-      itemStore.put(item);
+  // Only increment wearCount when status is worn (never for Pending planned outfits)
+  if (nextStatus !== 'pending') {
+    const itemStore = tx.objectStore(STORE_ITEMS);
+    for (const itemId of nextIds) {
+      if (prevIds.has(itemId)) continue;
+      const item = await reqPromise(itemStore.get(itemId));
+      if (item) {
+        item.wearCount = (item.wearCount || 0) + 1;
+        item.lastWorn = entryDate;
+        itemStore.put(item);
+      }
     }
   }
   await txDone(tx);
   return record;
+}
+
+export async function planLookForDate(look, dateStr) {
+  if (!look || !dateStr) return null;
+  const db = await openDB();
+  const oldDate = look.pendingDate || null;
+
+  // Clean up old pending calendar placeholder if moving dates
+  if (oldDate && oldDate !== dateStr) {
+    const txClean = db.transaction(STORE_OOTD, 'readwrite');
+    const ootdStore = txClean.objectStore(STORE_OOTD);
+    const oldEntry = await reqPromise(ootdStore.get(`ootd_${oldDate}`));
+    if (oldEntry && oldEntry.status === 'pending' && oldEntry.outfitId === look.id && !oldEntry.photo && !oldEntry.note) {
+      ootdStore.delete(`ootd_${oldDate}`);
+    }
+    await txDone(txClean);
+  }
+
+  const updatedLook = { ...look, pendingDate: dateStr };
+  const txLook = db.transaction(STORE_OUTFITS, 'readwrite');
+  txLook.objectStore(STORE_OUTFITS).put(updatedLook);
+  await txDone(txLook);
+
+  await saveDiaryEntry({
+    date: dateStr,
+    status: 'pending',
+    outfitId: look.id,
+    outfitName: look.name,
+    itemIds: look.itemIds || []
+  });
+
+  return updatedLook;
+}
+
+export async function clearPendingLook(look) {
+  if (!look) return null;
+  const oldDate = look.pendingDate || null;
+  const db = await openDB();
+
+  const updatedLook = { ...look, pendingDate: null };
+  const txLook = db.transaction(STORE_OUTFITS, 'readwrite');
+  txLook.objectStore(STORE_OUTFITS).put(updatedLook);
+  await txDone(txLook);
+
+  if (oldDate) {
+    const txClean = db.transaction(STORE_OOTD, 'readwrite');
+    const ootdStore = txClean.objectStore(STORE_OOTD);
+    const oldEntry = await reqPromise(ootdStore.get(`ootd_${oldDate}`));
+    if (oldEntry && oldEntry.status === 'pending' && oldEntry.outfitId === look.id && !oldEntry.photo && !oldEntry.note) {
+      ootdStore.delete(`ootd_${oldDate}`);
+    }
+    await txDone(txClean);
+  }
+
+  return updatedLook;
+}
+
+export async function markPendingAsWorn(dateStr) {
+  if (!dateStr) return null;
+  const db = await openDB();
+  const txRead = db.transaction(STORE_OOTD, 'readonly');
+  const existing = await reqPromise(txRead.objectStore(STORE_OOTD).get(`ootd_${dateStr}`));
+  await txDone(txRead);
+  if (!existing) return null;
+
+  const updated = await saveDiaryEntry({ ...existing, date: dateStr, status: 'worn' });
+
+  if (existing.outfitId) {
+    const txLook = db.transaction(STORE_OUTFITS, 'readwrite');
+    const store = txLook.objectStore(STORE_OUTFITS);
+    const look = await reqPromise(store.get(existing.outfitId));
+    if (look && look.pendingDate === dateStr) {
+      look.pendingDate = null;
+      store.put(look);
+    }
+    await txDone(txLook);
+  }
+
+  return updated;
 }
 
 export async function deleteDiaryEntry(dateStr) {

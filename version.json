@@ -1,11 +1,10 @@
 {
-  "version": "1.13.0",
-  "title": "Outfit Projects & Generator",
+  "version": "1.14.0",
+  "title": "Pending Looks & Planner",
   "date": "2026-12-25",
   "notes": [
-    "Simplified into 3 tabs (Closet, Outfits, Looks) — removed laundry and separate Stylist tab",
-    "Outfit Projects: create multiple outfit drafts (+ New), switch, delete, or Clear anytime",
-    "Tap any category row (like Shoes) to view and pick from all pieces in that category",
-    "New Help Me Generate Q&A asks weather, occasion, color palette, and style to build matching outfits"
+    "Mark any saved look as Pending for a specific upcoming date",
+    "Pending looks show a blue dot on the Calendar (Worn looks keep the pink dot) and a Pending badge + date",
+    "Filter by Pending in Looks and mark planned outfits as Worn in 1 tap"
   ]
 }

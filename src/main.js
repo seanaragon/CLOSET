@@ -1,4 +1,5 @@
 import {
+  clearPendingLook,
   clearSampleItems,
   deleteDiaryEntry,
   deleteItem,
@@ -16,6 +17,8 @@ import {
   isBackupDue,
   loadSampleItems,
   logOOTD,
+  markPendingAsWorn,
+  planLookForDate,
   recordBackupDone,
   recordBackupSnoozed,
   recordDataChanged,
@@ -31,7 +34,7 @@ import { renderClosetView } from './ui/closet-view.js';
 import { openLookViewerModal, openSettingsModal, renderLookbookView } from './ui/lookbook-view.js';
 import { renderOutfitView } from './ui/outfit-view.js';
 
-const APP_VERSION = '1.13.0';
+const APP_VERSION = '1.14.0';
 const INSTALL_DISMISSED_KEY = 'abuyas_closet_install_dismissed';
 const PROJECTS_STORAGE_KEY = 'abuyas_closet_outfit_projects';
 applyTheme();
@@ -307,10 +310,34 @@ const ctx = {
     return saved;
   },
   async removeLook(id) {
+    const existing = state.outfits.find((o) => o.id === id);
+    if (existing?.pendingDate) {
+      await clearPendingLook(existing);
+    }
     await deleteOutfit(id);
     recordDataChanged();
     await refreshData();
     toast('Removed look');
+  },
+  async planLook(look, dateStr) {
+    await planLookForDate(look, dateStr);
+    recordDataChanged();
+    await refreshData();
+    const pretty = new Date(`${dateStr}T12:00:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    toast(`Planned for ${pretty}`);
+  },
+  async unplanLook(look) {
+    await clearPendingLook(look);
+    recordDataChanged();
+    await refreshData();
+    toast('Removed Pending status');
+  },
+  async markDayWorn(dateStr) {
+    await markPendingAsWorn(dateStr);
+    recordDataChanged();
+    await refreshData();
+    burstSparkles();
+    toast('Marked as worn!');
   },
   async logLookToday(look) {
     await logOOTD({ date: getLocalDateKey(), outfitId: look.id, outfitName: look.name, itemIds: look.itemIds || [] });

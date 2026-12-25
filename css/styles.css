@@ -1797,6 +1797,37 @@ svg use { pointer-events: none; }
   background: var(--rose);
 }
 
+.cal-cell-dot.is-pending {
+  background: #4E8FD8;
+}
+
+.cal-legend {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--hairline);
+}
+
+.cal-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ink-3);
+}
+
+.cal-legend-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+.cal-legend-dot.is-worn { background: var(--rose); }
+.cal-legend-dot.is-pending { background: #4E8FD8; }
+
 /* Selected Day Diary Card */
 .diary-card {
   padding: 16px;
@@ -2412,3 +2443,70 @@ svg use { pointer-events: none; }
   margin-left: -3px;
 }
 .palette-dot:first-child { margin-left: 0; }
+
+/* ==========================================================================
+   v1.14.0 Pending Planned Looks
+   ========================================================================== */
+.pending-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: #4E8FD8;
+}
+.pending-dot.is-worn-dot {
+  background: var(--rose);
+}
+
+.pending-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin: -2px 0 8px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: #3673B8;
+  background: rgba(78, 143, 216, 0.14);
+}
+
+.is-pending-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #3673B8 !important;
+  background: rgba(78, 143, 216, 0.14) !important;
+}
+
+.diary-pending-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 4px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #3673B8;
+  background: rgba(78, 143, 216, 0.14);
+}
+
+.pending-plan-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ink-2);
+  background: var(--surface-muted);
+}
+.pending-plan-btn svg { width: 15px; height: 15px; }
+.pending-plan-btn:active { transform: scale(0.92); }
+.pending-plan-btn.is-active {
+  color: #3673B8;
+  background: rgba(78, 143, 216, 0.16);
+}
